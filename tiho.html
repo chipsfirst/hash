@@ -243,7 +243,8 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111815}
 .scrim[hidden]{display:none}
 
 .foot{padding:18px 28px 28px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);margin-top:auto}
-.foot p{margin:0 0 6px;max-width:80ch}
+.foot p{margin:0 0 8px;max-width:100%;text-wrap:pretty}
+.foot #footNote,.foot #footLimits{font-size:13.5px;line-height:1.55;max-width:100ch}
 
 /* ---------- адаптив ---------- */
 @media (max-width:980px){
@@ -337,10 +338,11 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:
 #introPlan{min-height:104px}
 
 /* ---------- ссылки в подвале ---------- */
-.foot-links{display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:12.5px}
-.foot-links a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
+.foot-links{display:flex;flex-wrap:wrap;align-items:center;margin:10px 0 0;font-size:13px}
+.foot-links a{position:relative;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
+.foot-links a + a{padding-left:18px}
+.foot-links a + a::before{content:"·";position:absolute;left:6px;bottom:1px;color:var(--muted);opacity:.55}
 .foot-links a:hover{color:var(--ink);border-color:var(--accent)}
-.foot-links span{color:var(--line)}
 
 </style>
 </head>
@@ -379,12 +381,11 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:
 
     <footer class="foot">
       <p id="footNote"></p>
+      <p id="footLimits"></p>
       <p class="foot-meta"><span id="storageNote"></span></p>
       <p class="foot-links">
         <a href="https://github.com/chipsfirst/hash" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <span aria-hidden="true">·</span>
         <a href="https://github.com/chipsfirst/hash/releases" target="_blank" rel="noopener noreferrer">Релизы</a>
-        <span aria-hidden="true">·</span>
         <a href="https://github.com/chipsfirst/hash/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a>
       </p>
     </footer>
@@ -683,7 +684,8 @@ const ui = {
     }
   },
   footer: {
-    note: "Тихо помогает подготовиться к ситуации, заметить состояние и пережить перегруз. Это не терапия и не замена специалисту: приложение не ставит диагноз и не работает как кризисная линия. Номер помощи не подставляется — его вводите вы в настройках.",
+    note: "Тихо помогает подготовиться к ситуации, заметить состояние и пережить перегруз.",
+    limits: "Это не\u00A0терапия и не\u00A0замена специалисту: приложение не\u00A0ставит диагноз и не\u00A0работает как\u00A0кризисная\u00A0линия. Номер помощи не\u00A0подставляется — его вводите вы в\u00A0настройках.",
     storageOk: "Записи, заметки и настройки хранятся только в этом браузере и никуда не отправляются.",
     storageBad: "Хранилище браузера недоступно: записи не сохранятся. Это ограничение браузера, а не приложения.",
     storageFull: "Хранилище браузера заполнено — новые записи не сохранятся. Удалите старые записи или скачайте копию."
@@ -2863,6 +2865,7 @@ if (!storage.available()) {
   storageNote.textContent = ui.footer.storageOk;
 }
 document.querySelector("#footNote").textContent = ui.footer.note;
+document.querySelector("#footLimits").textContent = ui.footer.limits;
 
 window.addEventListener("storage-full", () => notice(ui.footer.storageFull, "alarm"));
 

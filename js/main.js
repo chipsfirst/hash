@@ -378,6 +378,7 @@ if (!storage.available()) {
   storageNote.textContent = ui.footer.storageOk;
 }
 document.querySelector("#footNote").textContent = ui.footer.note;
+document.querySelector("#footLimits").textContent = ui.footer.limits;
 
 window.addEventListener("storage-full", () => notice(ui.footer.storageFull, "alarm"));
 
