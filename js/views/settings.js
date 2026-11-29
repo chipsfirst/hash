@@ -1,4 +1,4 @@
-import { pageHeader, escapeHtml, crisis, settings, notice } from "../core.js";
+import { pageHeader, escapeHtml, crisis, settings, notice, safeLink } from "../core.js";
 import { storage } from "../storage.js";
 
 const PREFIX = "tiho:";
@@ -15,6 +15,49 @@ function collectData() {
     }
   }
   return dump;
+}
+
+function validateBackup(data) {
+  const keys = Object.keys(data).filter((k) => k.startsWith(PREFIX));
+  if (!keys.length) throw new Error("нет данных Тихо");
+  for (const k of keys) {
+    const v = data[k];
+    if (k === "tiho:journal") {
+      if (!Array.isArray(v) || v.some((n) => !n || typeof n !== "object" || typeof n.t !== "string")) {
+        throw new Error("журнал");
+      }
+    } else if (k === "tiho:stateLog") {
+      if (
+        !Array.isArray(v) ||
+        v.some(
+          (n) =>
+            !n ||
+            typeof n !== "object" ||
+            (n.factors != null && (!Array.isArray(n.factors) || n.factors.some((f) => typeof f !== "string"))) ||
+            (n.note != null && typeof n.note !== "string")
+        )
+      ) {
+        throw new Error("состояние");
+      }
+    } else if (k === "tiho:plan") {
+      if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) throw new Error("план");
+    } else if (k === "tiho:settings") {
+      if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("настройки");
+      if (v.fs != null && (typeof v.fs !== "number" || v.fs < 12 || v.fs > 24)) throw new Error("размер текста");
+      if (v.theme != null && !["light", "calm", "dark"].includes(v.theme)) throw new Error("тема");
+      if (v.contrast != null && !["normal", "high"].includes(v.contrast)) throw new Error("контраст");
+      if (v.simple != null && typeof v.simple !== "boolean") throw new Error("простой режим");
+    } else if (k === "tiho:crisis") {
+      if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("номер помощи");
+      if (v.n != null && typeof v.n !== "string") throw new Error("номер помощи");
+      if (v.l != null && typeof v.l !== "string") throw new Error("ссылка");
+    } else if (k === "tiho:planPromptSeen") {
+      if (typeof v !== "boolean") throw new Error("флаг");
+    } else if (k.startsWith("tiho:scNote:")) {
+      if (typeof v !== "string") throw new Error("заметка");
+    }
+  }
+  return keys;
 }
 
 export function settingsView(root) {
@@ -56,6 +99,14 @@ export function settingsView(root) {
           <button type="button" data-contrast="high" aria-pressed="${d.contrast === "high"}">Высокий</button>
         </div>
       </div>
+      <div class="field">
+        <label>Простой режим</label>
+        <div class="seg" role="group" aria-label="Простой режим">
+          <button type="button" data-simple="false" aria-pressed="${!d.simple}">Выкл</button>
+          <button type="button" data-simple="true" aria-pressed="${Boolean(d.simple)}">Вкл</button>
+        </div>
+      </div>
+      <p class="note" style="margin:8px 0 0">Скрывает «Тревожность», «СДВГ», «Факты», «Словарь» и «Библиотеку» — остаются основные инструменты.</p>
     </div>
 
     <h2 class="sec-h">Приложение</h2>
@@ -94,6 +145,7 @@ export function settingsView(root) {
     <h2 class="sec-h">Данные</h2>
     <div class="card">
       <p class="note">Записи, заметки к сценариям и настройки хранятся в localStorage этого браузера. Очистка данных сайта удалит и их.</p>
+      <p class="note">Копия не шифруется: в ней есть записи и номер. На общем устройстве данные видны тому, кто пользуется браузером.</p>
       <div class="row tight">
         <button class="btn ghost" type="button" id="exportData">Скачать копию (JSON)</button>
         <button class="btn ghost" type="button" id="importBtn">Загрузить копию</button>
@@ -114,6 +166,10 @@ export function settingsView(root) {
   const saveCrisis = () => {
     crisis.set(num.value, link.value);
     const v = crisis.get();
+    if (link.value.trim() && !v.l) {
+      cState.innerHTML = `<div class="notset">Ссылка не сохранена: нужен адрес http:// или https://.</div>`;
+      return;
+    }
     cState.innerHTML = v.n
       ? `<div class="ok">Сохранено на устройстве: ${escapeHtml(v.n)}</div>`
       : `<div class="notset">Пока пусто — номер не хранится.</div>`;
@@ -133,6 +189,7 @@ export function settingsView(root) {
   bindSeg("fs", "fs", Number);
   bindSeg("theme", "theme");
   bindSeg("contrast", "contrast");
+  bindSeg("simple", "simple", (v) => v === "true");
 
   root.querySelector("[data-open-overload]").onclick = () => window.__tiho.openOverload();
 
@@ -199,7 +256,7 @@ export function settingsView(root) {
     a.download = "tiho-backup-" + new Date().toISOString().slice(0, 10) + ".json";
     a.click();
     URL.revokeObjectURL(a.href);
-    dataState.textContent = "Файл копии скачан.";
+    dataState.textContent = "Файл копии скачан. В нём есть ваши записи и номер — храните его как личные данные.";
   };
 
   const file = root.querySelector("#importFile");
@@ -212,18 +269,20 @@ export function settingsView(root) {
       const text = await f.text();
       const data = JSON.parse(text);
       if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("формат");
-      const keys = Object.keys(data).filter((k) => k.startsWith(PREFIX));
-      if (!keys.length) throw new Error("нет данных Тихо");
-      const ok = confirm(`Найдено записей: ${keys.length}. Заменить текущие данные этими?`);
+      const keys = validateBackup(data);
+      const ok = confirm(`Найдено записей: ${keys.length}. Загрузить их? Совпадающие данные будут заменены, остальные останутся.`);
       if (!ok) {
         file.value = "";
         return;
       }
-      keys.forEach((k) => localStorage.setItem(k, JSON.stringify(data[k])));
+      keys.forEach((k) => {
+        const value = k === "tiho:crisis" ? { n: String(data[k].n || ""), l: safeLink(data[k].l) } : data[k];
+        localStorage.setItem(k, JSON.stringify(value));
+      });
       dataState.textContent = "Данные загружены. Перезагружаю…";
       setTimeout(() => location.reload(), 700);
     } catch (err) {
-      dataState.textContent = "Не удалось прочитать файл: это не резервная копия Тихо.";
+      dataState.textContent = "Не удалось прочитать файл: это не резервная копия Тихо или в ней повреждены данные.";
       notice("Импорт не выполнен: файл не подходит.", "alarm");
     } finally {
       file.value = "";

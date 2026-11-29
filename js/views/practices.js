@@ -16,7 +16,7 @@ export function practicesView(root) {
           <button class="btn primary" id="bStart" type="button">Начать</button>
           <button class="btn" id="bStop" type="button" disabled>Остановить</button>
         </div>
-        <p class="caveat">Если кружится голова или неприятно — остановитесь. Это не упражнение на снижение тревоги и не метод лечения.</p>
+        <p class="caveat">Если кружится голова, становится хуже, появляется страх или чувство, что вы отключаетесь, — остановитесь. Темп 4/6 — ориентир, а не обязанность: дышите так, как удобно, без задержек. Это не лечение.</p>
       </div>
 
       <div class="card">
@@ -32,6 +32,7 @@ export function practicesView(root) {
       <div class="card">
         <h2>Пять вещей вокруг</h2>
         <p>Посмотрите вокруг и отметьте про себя то, что видите. Не обязательно все пять.</p>
+        <p class="note">Если смотреть вокруг тяжело, возьмите звук или прикосновение: назовите три звука или две текстуры. Если становится хуже — остановитесь.</p>
         <p class="note" id="fiveInfo" style="font-size:15px;color:var(--ink);min-height:44px"></p>
         <div class="row tight">
           <button class="btn" id="fiveNext" type="button">Следующая подсказка</button>

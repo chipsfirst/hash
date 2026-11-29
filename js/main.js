@@ -17,6 +17,7 @@ import { factsView } from "./views/facts.js";
 import { glossaryView } from "./views/glossary.js";
 import { libraryView } from "./views/library.js";
 import { helpView } from "./views/help.js";
+import { crisisView } from "./views/crisis.js";
 import { settingsView } from "./views/settings.js";
 
 /* ---------- установка приложения ---------- */
@@ -58,9 +59,10 @@ window.__tiho = {
 settings.apply();
 
 /* ---------- навигация из одного словаря ---------- */
+const SIMPLE_HIDE = new Set(["anxiety", "adhd", "facts", "glossary", "library"]);
 const navEl = document.querySelector("#nav");
 navEl.innerHTML = ui.nav
-  .map((i) => `<a class="nav-i" href="#/${i.path}"><span class="nav-d"></span><span>${escapeHtml(i.label)}</span></a>`)
+  .map((i) => `<a class="nav-i" href="#/${i.path}"${SIMPLE_HIDE.has(i.path) ? " data-simple-hide" : ""}><span class="nav-d"></span><span>${escapeHtml(i.label)}</span></a>`)
   .join("");
 
 /* ---------- маршруты ---------- */
@@ -79,6 +81,7 @@ router.register("facts", factsView);
 router.register("glossary", glossaryView);
 router.register("library", libraryView);
 router.register("help", helpView);
+router.register("crisis", crisisView);
 router.register("settings", settingsView);
 
 /* ---------- кнопки «назад» и перегруза ---------- */
@@ -94,14 +97,25 @@ const side = document.querySelector("#side");
 const scrim = document.querySelector("#scrim");
 const menuBtn = document.querySelector("#menuBtn");
 
-function setMenu(open) {
+let menuUntrap = null;
+
+function setMenu(open, restoreFocus = false) {
   side.classList.toggle("open", open);
   scrim.hidden = !open;
   menuBtn.setAttribute("aria-expanded", String(open));
-  if (open) side.querySelector(".nav-i")?.focus();
+  if (open) {
+    menuUntrap = trapFocus(side);
+    side.querySelector(".nav-i")?.focus();
+  } else {
+    if (menuUntrap) {
+      menuUntrap();
+      menuUntrap = null;
+    }
+    if (restoreFocus) menuBtn.focus();
+  }
 }
 menuBtn.addEventListener("click", () => setMenu(!side.classList.contains("open")));
-scrim.addEventListener("click", () => setMenu(false));
+scrim.addEventListener("click", () => setMenu(false, true));
 const maybeOpenOverload = () => {
   if (location.hash.endsWith("/overload") && document.querySelector("#overload").hidden) openOverload();
 };
@@ -126,6 +140,7 @@ let searchUntrap = null;
 
 function openSearch() {
   searchModal.hidden = false;
+  searchInput.setAttribute("aria-expanded", "true");
   document.body.style.overflow = "hidden";
   searchInput.value = "";
   drawResults("");
@@ -134,12 +149,15 @@ function openSearch() {
 }
 function closeSearch() {
   searchModal.hidden = true;
+  searchInput.setAttribute("aria-expanded", "false");
+  searchInput.removeAttribute("aria-activedescendant");
   document.body.style.overflow = "";
   if (searchUntrap) searchUntrap();
   searchUntrap = null;
   searchBtn.focus();
 }
 function drawResults(q) {
+  searchInput.removeAttribute("aria-activedescendant");
   if (q.trim().length < 2) {
     searchList.innerHTML = `<p class="note" style="padding:6px 2px">${escapeHtml(ui.search.hint)}</p>`;
     return;
@@ -152,7 +170,7 @@ function drawResults(q) {
   searchList.innerHTML = res
     .map(
       (r, i) => `
-      <a class="s-item${i === 0 ? " active" : ""}" href="${escapeHtml(r.href)}"${
+      <a class="s-item${i === 0 ? " active" : ""}" id="sr-${i}" role="option" aria-selected="${i === 0}" href="${escapeHtml(r.href)}"${
         r.external ? ' target="_blank" rel="noopener noreferrer"' : ""
       }>
         <span class="s-sec">${escapeHtml(ui.search.sections[r.sec] || r.sec)}</span>
@@ -161,6 +179,7 @@ function drawResults(q) {
       </a>`
     )
     .join("");
+  searchInput.setAttribute("aria-activedescendant", "sr-0");
 }
 searchBtn.addEventListener("click", openSearch);
 searchInput.addEventListener("input", () => drawResults(searchInput.value));
@@ -179,7 +198,12 @@ function moveActive(delta) {
   let i = items.findIndex((el) => el.classList.contains("active"));
   if (i === -1) i = delta > 0 ? -1 : 0;
   i = (i + delta + items.length) % items.length;
-  items.forEach((el, j) => el.classList.toggle("active", j === i));
+  items.forEach((el, j) => {
+    const on = j === i;
+    el.classList.toggle("active", on);
+    el.setAttribute("aria-selected", String(on));
+  });
+  searchInput.setAttribute("aria-activedescendant", items[i].id);
   items[i].scrollIntoView({ block: "nearest" });
 }
 
@@ -280,7 +304,10 @@ function closeOverload() {
   document.body.style.overflow = "";
   if (ovUntrap) ovUntrap();
   ovUntrap = null;
-  document.querySelector("#overloadBtn")?.focus();
+  const back = window.matchMedia("(max-width:980px)").matches
+    ? document.querySelector("#overloadBtn2")
+    : document.querySelector("#overloadBtn");
+  back?.focus();
 }
 
 /* ---------- предложение заполнить план при первом запуске ---------- */
@@ -301,6 +328,7 @@ function maybeShowIntro() {
   const plan = storage.get("plan", []);
   if (plan.length || storage.get("planPromptSeen", false)) return;
   if (!document.querySelector("#overload").hidden) return;
+  if (location.hash.includes("/crisis")) return;
   intro.hidden = false;
   document.body.style.overflow = "hidden";
   introUntrap = trapFocus(intro);
@@ -327,6 +355,8 @@ document.querySelector("#introSkip").addEventListener("click", () => {
   storage.set("planPromptSeen", true);
   closeIntro();
 });
+
+document.querySelector("#introCrisis").addEventListener("click", () => closeIntro());
 
 document.querySelector("#overloadBtn").addEventListener("click", openOverload);
 document.querySelector("#overloadBtn2").addEventListener("click", openOverload);
@@ -360,9 +390,15 @@ document.querySelector("#ovExit").addEventListener("click", () => {
   router.go("home");
 });
 
+document.querySelector("#ovCrisis").addEventListener("click", () => {
+  closeOverload();
+  router.go("crisis");
+});
+
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !intro.hidden) closeIntro();
   if (e.key === "Escape" && !ov.hidden) closeOverload();
-  if (e.key === "Escape" && side.classList.contains("open")) setMenu(false);
+  if (e.key === "Escape" && side.classList.contains("open")) setMenu(false, true);
 });
 
 /* ---------- верхняя панель при скролле ---------- */

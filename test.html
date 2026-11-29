@@ -45,6 +45,7 @@ import { factsView } from "./js/views/facts.js";
 import { glossaryView } from "./js/views/glossary.js";
 import { libraryView } from "./js/views/library.js";
 import { helpView } from "./js/views/help.js";
+import { crisisView } from "./js/views/crisis.js";
 import { settingsView } from "./js/views/settings.js";
 
 let openOverloadCalls = 0;
@@ -139,6 +140,11 @@ test("Помощь: границы и номер", () => {
   const el = render(helpView);
   const hasBoundary = el.textContent.toLowerCase().includes("не ставит диагноз");
   return (!!el.querySelector(".notset") && hasBoundary) || "нет плашки о номере или границы";
+});
+test("Кризис: 112 и границы", () => {
+  const el = render(crisisView);
+  const text = el.textContent;
+  return (text.includes("112") && text.includes("не психологическая консультация")) || "нет 112 или границ";
 });
 test("Настройки: поля и данные", () => {
   const el = render(settingsView);

@@ -35,8 +35,8 @@ export const library = [
     sec: "Блоги и сообщества",
     items: [
       { t: "r/autism", d: "Крупное сообщество Reddit: обсуждения от первых лиц, практика, а не медицинские советы.", u: "https://www.reddit.com/r/autism/" },
-      { t: "r/ADHD", d: "Сообщество СДВГ: опыт, лайфхаки, вопросы к специалистам.", u: "https://www.reddit.com/r/ADHD/" },
-      { t: "Wrong Planet", d: "Форум для людей с РАС и их близких.", u: "https://wrongplanet.net/" }
+      { t: "r/ADHD", d: "Сообщество СДВГ: опыт и лайфхаки; не медицинские советы.", u: "https://www.reddit.com/r/ADHD/" },
+      { t: "Wrong Planet", d: "Форум для людей с РАС и их близких: общение и опыт, не медицинские советы.", u: "https://wrongplanet.net/" }
     ]
   }
 ];

@@ -39,6 +39,7 @@ export function stateView(root) {
         <button class="btn primary" id="stateSave" type="button">Сохранить отметку</button>
       </div>
       <p class="note" id="stateHint">Отметка хранится только на этом устройстве и удаляется здесь же.</p>
+      <p class="note crisis-note">Если состояние связано с мыслями о самоповреждении — <a href="#/crisis">срочная помощь</a>.</p>
     </div>
 
     <h2 class="sec-h" id="stateHistoryHead">Ваши отметки</h2>

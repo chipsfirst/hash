@@ -11,7 +11,7 @@
 :root{
   --bg:#F4F7F2; --panel:#FFFFFF; --card:#FFFFFF; --ink:#173B34; --muted:#5E6D68;
   --accent:#96680F; --line:#DDE7E5; --alarm:#B3261E; --shadow:0 1px 2px rgba(23,59,52,.06);
-  --fs:16.5px; --radius:12px; --side:272px;
+  --fs:16.5px; --text-scale:1; --radius:12px; --side:272px;
 }
 html[data-theme="dark"]{
   --bg:#111815; --panel:#161F1B; --card:#1A2420; --ink:#EDF3EF; --muted:#93A39C;
@@ -51,17 +51,18 @@ h1,h2,h3,h4{margin:0}
   padding:20px 14px 16px;gap:6px;z-index:30;
 }
 .brand{padding:4px 10px 14px}
-.brand-t{display:block;font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.brand-s{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.brand-t{display:block;font-size:calc(23px * var(--text-scale));font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.brand-s{display:block;font-size:calc(12px * var(--text-scale));letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1;margin:0 -6px;padding:0 6px}
 .nav-i{
   display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
-  padding:9px 10px;border-radius:8px;font-size:15px;line-height:1.25;min-height:40px
+  padding:9px 10px;border-radius:8px;font-size:calc(15px * var(--text-scale));line-height:1.25;min-height:40px
 }
 .nav-i:hover{background:rgba(150,104,15,.08)}
 .nav-d{width:6px;height:6px;border-radius:50%;background:var(--line);flex:none}
 .nav-i.active{background:rgba(150,104,15,.12);font-weight:600}
 .nav-i.active .nav-d{background:var(--accent)}
+html[data-simple="true"] .nav-i[data-simple-hide],html[data-simple="true"] .tile[data-simple-hide]{display:none}
 
 .overload-btn{
   display:flex;flex-direction:column;gap:1px;align-items:flex-start;
@@ -69,8 +70,8 @@ h1,h2,h3,h4{margin:0}
   padding:14px 16px;min-height:60px;text-align:left;margin-top:10px;
 }
 html[data-theme="dark"] .overload-btn{background:var(--accent);color:#111815}
-.overload-btn .ov-t{font-size:16px;font-weight:700;line-height:1.2}
-.overload-btn .ov-s{font-size:12.5px;opacity:.8}
+.overload-btn .ov-t{font-size:calc(16px * var(--text-scale));font-weight:700;line-height:1.2}
+.overload-btn .ov-s{font-size:calc(12.5px * var(--text-scale));opacity:.8}
 .overload-btn:hover{opacity:.94}
 .overload-btn.small{display:none}
 
@@ -81,11 +82,11 @@ html[data-theme="dark"] .overload-btn{background:var(--accent);color:#111815}
   backdrop-filter:blur(8px);border-bottom:1px solid transparent;
 }
 .topbar.stuck{border-bottom-color:var(--line)}
-.crumb{font-size:14px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumb{font-size:calc(14px * var(--text-scale));color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top-actions{display:flex;gap:8px;align-items:center}
 .icon-btn{
   width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--card);
-  display:grid;place-items:center;font-size:16px
+  display:grid;place-items:center;font-size:calc(16px * var(--text-scale))
 }
 .menu-btn{display:none;width:40px;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:10px 9px;flex-direction:column;justify-content:space-between}
 .menu-btn span{display:block;height:2px;background:var(--ink);border-radius:2px}
@@ -96,9 +97,9 @@ html[data-theme="dark"] .overload-btn{background:var(--accent);color:#111815}
 /* ---------- типографика экранов ---------- */
 .page-h{margin:14px 0 4px}
 .page-h h1{font-size:clamp(26px,2.4vw,34px);letter-spacing:-.02em;line-height:1.15;font-weight:700}
-.page-sub{color:var(--muted);font-size:16px;margin:8px 0 22px;max-width:64ch}
-.sec-h{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:26px 0 10px}
-.back{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--muted);padding:6px 0;font-size:14.5px}
+.page-sub{color:var(--muted);font-size:calc(16px * var(--text-scale));margin:8px 0 22px;max-width:64ch}
+.sec-h{font-size:calc(12px * var(--text-scale));letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:26px 0 10px}
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--muted);padding:6px 0;font-size:calc(14.5px * var(--text-scale))}
 .back:hover{color:var(--ink)}
 
 /* ---------- карточки/сетки ---------- */
@@ -106,100 +107,100 @@ html[data-theme="dark"] .overload-btn{background:var(--accent);color:#111815}
 .g2{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .g3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
-.card h2{font-size:16.5px;font-weight:650;line-height:1.35;margin-bottom:6px}
-.card h3{font-size:15px;font-weight:650;margin-bottom:6px}
-.card p{margin:0 0 8px;font-size:15px}
+.card h2{font-size:calc(16.5px * var(--text-scale));font-weight:650;line-height:1.35;margin-bottom:6px}
+.card h3{font-size:calc(15px * var(--text-scale));font-weight:650;margin-bottom:6px}
+.card p{margin:0 0 8px;font-size:calc(15px * var(--text-scale))}
 .card p:last-child{margin-bottom:0}
-.card .caveat{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:13.5px}
+.card .caveat{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:calc(13.5px * var(--text-scale))}
 .tile{
   display:flex;flex-direction:column;gap:4px;text-align:left;text-decoration:none;color:var(--ink);
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
   padding:16px 18px;min-height:92px;box-shadow:var(--shadow)
 }
 .tile:hover{border-color:var(--accent)}
-.tile b{font-size:16px;font-weight:650;line-height:1.3}
-.tile span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.tile b{font-size:calc(16px * var(--text-scale));font-weight:650;line-height:1.3}
+.tile span{font-size:calc(13.5px * var(--text-scale));color:var(--muted);line-height:1.4}
 .hero{
   display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
   background:var(--ink);color:var(--bg);border:none;border-radius:var(--radius);
   padding:22px 24px;width:100%;text-align:left
 }
 html[data-theme="dark"] .hero{background:var(--accent);color:#111815}
-.hero b{display:block;font-size:22px;letter-spacing:-.01em;line-height:1.2}
-.hero span{display:block;font-size:14px;opacity:.82;margin-top:4px}
-.hero .hero-go{font-size:14px;opacity:.9;white-space:nowrap}
+.hero b{display:block;font-size:calc(22px * var(--text-scale));letter-spacing:-.01em;line-height:1.2}
+.hero span{display:block;font-size:calc(14px * var(--text-scale));opacity:.82;margin-top:4px}
+.hero .hero-go{font-size:calc(14px * var(--text-scale));opacity:.9;white-space:nowrap}
 
 /* ---------- чек/списочные ---------- */
 .ul{list-style:none;margin:0;padding:0}
-.ul li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.ul li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:calc(15.5px * var(--text-scale))}
 .ul li:last-child{border-bottom:none}
-.ul .num{color:var(--accent);font-weight:700;font-size:14px;padding-top:2px}
-.note{margin-top:5px;color:var(--muted);font-size:13.5px}
+.ul .num{color:var(--accent);font-weight:700;font-size:calc(14px * var(--text-scale));padding-top:2px}
+.note{margin-top:5px;color:var(--muted);font-size:calc(13.5px * var(--text-scale))}
 
 /* ---------- кнопки и поля ---------- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   border:1px solid var(--line);background:var(--card);border-radius:10px;
-  padding:11px 16px;min-height:44px;font-size:15px;font-weight:500;text-decoration:none
+  padding:11px 16px;min-height:44px;font-size:calc(15px * var(--text-scale));font-weight:500;text-decoration:none
 }
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 html[data-theme="dark"] .btn.primary{color:#111815}
 .btn.ghost{background:none;border-color:transparent;color:var(--muted)}
 .btn.ghost:hover{color:var(--ink)}
-.btn.big{min-height:56px;font-size:16.5px;width:100%}
+.btn.big{min-height:56px;font-size:calc(16.5px * var(--text-scale));width:100%}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .row.tight{margin-top:8px}
-.link-btn{background:none;border:none;padding:0;color:var(--accent);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.link-btn{background:none;border:none;padding:0;color:var(--accent);font-size:calc(14px * var(--text-scale));text-decoration:underline;text-underline-offset:3px}
 
 input[type=text],input[type=tel],textarea{
   width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;
-  background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.45
+  background:var(--bg);color:var(--ink);font:inherit;font-size:calc(15px * var(--text-scale));line-height:1.45
 }
 textarea{resize:vertical;min-height:74px}
 input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
-label{font-size:14.5px}
+label{font-size:calc(14.5px * var(--text-scale))}
 .field{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
 .field:last-child{border-bottom:none}
 .field.col{display:block}
-.field .hint{color:var(--muted);font-size:13px;margin:6px 0 0}
+.field .hint{color:var(--muted);font-size:calc(13px * var(--text-scale));margin:6px 0 0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
-.seg button{background:transparent;border:none;padding:9px 13px;font-size:13.5px;min-height:38px}
+.seg button{background:transparent;border:none;padding:9px 13px;font-size:calc(13.5px * var(--text-scale));min-height:38px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111815}
-.notset{border:1px dashed var(--alarm);color:var(--alarm);padding:12px 14px;border-radius:9px;font-size:14px;margin-top:10px}
-.ok{border:1px solid var(--accent);color:var(--accent);padding:12px 14px;border-radius:9px;font-size:14px;margin-top:10px}
-.warn{border-left:3px solid var(--alarm);padding:12px 14px;background:var(--card);border-radius:0 9px 9px 0;font-size:14px}
+.notset{border:1px dashed var(--alarm);color:var(--alarm);padding:12px 14px;border-radius:9px;font-size:calc(14px * var(--text-scale));margin-top:10px}
+.ok{border:1px solid var(--accent);color:var(--accent);padding:12px 14px;border-radius:9px;font-size:calc(14px * var(--text-scale));margin-top:10px}
+.warn{border-left:3px solid var(--alarm);padding:12px 14px;background:var(--card);border-radius:0 9px 9px 0;font-size:calc(14px * var(--text-scale))}
 
 /* ---------- сценарии ---------- */
 .prep{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px}
-.prep-h,.after-h{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;font-weight:700}
-.after-h{color:var(--ink);text-transform:none;letter-spacing:0;font-size:15px;font-weight:650}
+.prep-h,.after-h{font-size:calc(12.5px * var(--text-scale));letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;font-weight:700}
+.after-h{color:var(--ink);text-transform:none;letter-spacing:0;font-size:calc(15px * var(--text-scale));font-weight:650}
 .steps{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
 .steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-bottom:8px;display:grid;grid-template-columns:28px 1fr;gap:10px}
-.steps li::before{content:counter(s);color:var(--accent);font-weight:700;font-size:15px;line-height:1.55;text-align:center}
-.steps p{margin:0;font-size:15.5px}
-.exitbox{background:var(--card);border-left:3px solid var(--accent);padding:13px 16px;margin-top:16px;border-radius:0 9px 9px 0;font-size:14.5px}
+.steps li::before{content:counter(s);color:var(--accent);font-weight:700;font-size:calc(15px * var(--text-scale));line-height:1.55;text-align:center}
+.steps p{margin:0;font-size:calc(15.5px * var(--text-scale))}
+.exitbox{background:var(--card);border-left:3px solid var(--accent);padding:13px 16px;margin-top:16px;border-radius:0 9px 9px 0;font-size:calc(14.5px * var(--text-scale))}
 
 /* ---------- таймеры ---------- */
 .timer-shell{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 @media (max-width:1040px){.timer-shell{grid-template-columns:1fr}}
 .timer-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-align:center}
 .timer-big{font-size:clamp(44px,7vw,72px);font-weight:600;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
-.timer-cap{color:var(--muted);font-size:14px;margin-top:6px;min-height:20px}
+.timer-cap{color:var(--muted);font-size:calc(14px * var(--text-scale));margin-top:6px;min-height:20px}
 .ring{--p:0;width:76px;height:76px;border-radius:50%;margin:18px auto 0;position:relative;
   background:conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0)}
 .ring::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--card)}
 .presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 .chiprow{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;min-height:38px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:calc(14px * var(--text-scale));min-height:38px}
 .chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
 
 /* ---------- дыхание ---------- */
 .breath-wrap{display:flex;flex-direction:column;align-items:center;padding:10px 0}
 .breath{width:170px;height:170px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;
-  font-size:15px;color:var(--muted);transform:scale(.72);opacity:.6;transition:transform 1.6s ease-in-out,opacity 1.6s ease-in-out}
+  font-size:calc(15px * var(--text-scale));color:var(--muted);transform:scale(.72);opacity:.6;transition:transform 1.6s ease-in-out,opacity 1.6s ease-in-out}
 .breath.in{transform:scale(1.05);opacity:1}
 @media (prefers-reduced-motion:reduce){.breath{transition:none}}
 
@@ -211,27 +212,27 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111815}
 
 /* ---------- журнал ---------- */
 .j-item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
-.j-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:8px}
-.j-body{white-space:pre-wrap;font-size:15px}
-.j-empty{color:var(--muted);font-size:15px}
-.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.j-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:calc(12.5px * var(--text-scale));color:var(--muted);margin-bottom:8px}
+.j-body{white-space:pre-wrap;font-size:calc(15px * var(--text-scale))}
+.j-empty{color:var(--muted);font-size:calc(15px * var(--text-scale))}
+.tag{display:inline-block;font-size:calc(11.5px * var(--text-scale));padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 
 /* ---------- библиотека ---------- */
 .link-item{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:baseline;
   padding:13px 0;border-bottom:1px solid var(--line)}
 .link-item:last-child{border-bottom:none}
-.link-item .t{font-weight:600;font-size:15.5px;line-height:1.35}
-.link-item .d{color:var(--muted);font-size:13.5px;grid-column:1/2;line-height:1.45}
+.link-item .t{font-weight:600;font-size:calc(15.5px * var(--text-scale));line-height:1.35}
+.link-item .d{color:var(--muted);font-size:calc(13.5px * var(--text-scale));grid-column:1/2;line-height:1.45}
 .link-item .d a{word-break:break-word}
-.link-item .kind{white-space:nowrap;font-size:12px;color:var(--muted)}
+.link-item .kind{white-space:nowrap;font-size:calc(12px * var(--text-scale));color:var(--muted)}
 
 /* ---------- перегруз ---------- */
 .overload{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;padding:24px;--fs:16px}
 .overload[hidden]{display:none}
 .ov-inner{width:100%;max-width:420px;text-align:center}
-.overload .lead{font-size:21px;line-height:1.35;font-weight:650;margin:0 0 26px}
-.overload .step-num{color:var(--muted);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
-.overload .action{font-size:19px;line-height:1.45;margin:0 0 28px;min-height:56px}
+.overload .lead{font-size:calc(21px * var(--text-scale));line-height:1.35;font-weight:650;margin:0 0 26px}
+.overload .step-num{color:var(--muted);font-size:calc(12.5px * var(--text-scale));letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
+.overload .action{font-size:calc(19px * var(--text-scale));line-height:1.45;margin:0 0 28px;min-height:56px}
 .ov-btns{display:flex;flex-direction:column;gap:10px}
 .ov-btns .btn.big{min-height:64px}
 .dots{display:flex;gap:7px;justify-content:center;margin-top:20px}
@@ -242,9 +243,9 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111815}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25}
 .scrim[hidden]{display:none}
 
-.foot{padding:18px 28px 28px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);margin-top:auto}
+.foot{padding:18px 28px 28px;color:var(--muted);font-size:calc(12.5px * var(--text-scale));border-top:1px solid var(--line);margin-top:auto}
 .foot p{margin:0 0 8px;max-width:100%;text-wrap:pretty}
-.foot #footNote,.foot #footLimits{font-size:13.5px;line-height:1.55;max-width:100ch}
+.foot #footNote,.foot #footLimits{font-size:calc(13.5px * var(--text-scale));line-height:1.55;max-width:100ch}
 
 /* ---------- адаптив ---------- */
 @media (max-width:980px){
@@ -255,7 +256,7 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111815}
   .topbar{padding:10px 16px}
   .view{padding:4px 16px 120px}
   .overload-btn.small{display:inline-flex;flex-direction:row;align-items:center;padding:9px 14px;min-height:40px}
-  .overload-btn.small .ov-t{font-size:14px}
+  .overload-btn.small .ov-t{font-size:calc(14px * var(--text-scale))}
   .foot{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
@@ -267,9 +268,9 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111815}
 /* ---------- уведомление ---------- */
 .notice{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;
   background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
-  border-radius:0 9px 9px 0;padding:11px 14px;font-size:14px;margin:0 0 14px}
+  border-radius:0 9px 9px 0;padding:11px 14px;font-size:calc(14px * var(--text-scale));margin:0 0 14px}
 .notice.alarm{border-left-color:var(--alarm);color:var(--alarm)}
-.notice button{background:none;border:none;color:var(--muted);font-size:18px;line-height:1;padding:2px 4px}
+.notice button{background:none;border:none;color:var(--muted);font-size:calc(18px * var(--text-scale));line-height:1;padding:2px 4px}
 .notice button:hover{color:var(--ink)}
 
 /* ---------- поиск ---------- */
@@ -278,16 +279,16 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111815}
 .modal[hidden]{display:none}
 .modal-box{width:100%;max-width:620px;background:var(--panel);border:1px solid var(--line);
   border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.25);padding:14px;max-height:76vh;display:flex;flex-direction:column}
-.modal-box input{font-size:16px;padding:12px 14px;border-radius:10px}
+.modal-box input{font-size:calc(16px * var(--text-scale));padding:12px 14px;border-radius:10px}
 .s-list{overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:2px}
 .s-item{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);
   padding:10px 12px;border-radius:9px;border:1px solid transparent}
 .s-item:hover,.s-item.active{background:rgba(150,104,15,.08);border-color:var(--line)}
-.s-sec{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
-.s-title{font-weight:600;font-size:15px;line-height:1.3}
-.s-text{font-size:13px;color:var(--muted);line-height:1.4}
-.modal-foot{margin:10px 2px 0;color:var(--muted);font-size:12px}
-kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:1px solid var(--line);
+.s-sec{font-size:calc(11px * var(--text-scale));letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.s-title{font-weight:600;font-size:calc(15px * var(--text-scale));line-height:1.3}
+.s-text{font-size:calc(13px * var(--text-scale));color:var(--muted);line-height:1.4}
+.modal-foot{margin:10px 2px 0;color:var(--muted);font-size:calc(12px * var(--text-scale))}
+kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:calc(11px * var(--text-scale));border:1px solid var(--line);
   border-bottom-width:2px;border-radius:4px;padding:1px 4px;background:var(--bg)}
 
 /* ---------- журнал ---------- */
@@ -300,8 +301,8 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:
 .phrase-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
   padding:12px 0;border-bottom:1px solid var(--line)}
 .phrase-row:last-child{border-bottom:none}
-.phrase-t{font-size:16px;line-height:1.4}
-.phrase-copy{white-space:nowrap;font-size:13.5px;min-height:38px;padding:7px 12px}
+.phrase-t{font-size:calc(16px * var(--text-scale));line-height:1.4}
+.phrase-copy{white-space:nowrap;font-size:calc(13.5px * var(--text-scale));min-height:38px;padding:7px 12px}
 
 /* ---------- «после» в сценарии ---------- */
 .prep.after{border-left:3px solid var(--accent)}
@@ -312,15 +313,15 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:
 }
 
 /* ---------- личный план в перегрузе ---------- */
-.ov-plan-h{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.ov-plan-h{display:block;font-size:calc(11.5px * var(--text-scale));letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 .ov-plan{list-style:none;margin:0;padding:0;text-align:left;display:inline-block;max-width:100%}
-.ov-plan li{padding:7px 0;font-size:17px;line-height:1.4;border-bottom:1px solid var(--line)}
+.ov-plan li{padding:7px 0;font-size:calc(17px * var(--text-scale));line-height:1.4;border-bottom:1px solid var(--line)}
 .ov-plan li:last-child{border-bottom:none}
 
 /* ---------- озвучивание ---------- */
 .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
 .card-head h2{margin-bottom:0}
-.speak-btn{border:1px solid var(--line);background:none;border-radius:8px;padding:5px 10px;font-size:12.5px;color:var(--muted);white-space:nowrap;min-height:32px}
+.speak-btn{border:1px solid var(--line);background:none;border-radius:8px;padding:5px 10px;font-size:calc(12.5px * var(--text-scale));color:var(--muted);white-space:nowrap;min-height:32px}
 .speak-btn:hover{color:var(--ink);border-color:var(--accent)}
 
 /* ---------- отметка состояния ---------- */
@@ -328,21 +329,29 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:
 .state-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:58px}
 .state-choice:hover{border-color:var(--accent)}
 .state-choice[aria-pressed="true"]{border-color:var(--accent);background:rgba(150,104,15,.1)}
-.state-choice b{font-size:15px}
-.state-choice span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.state-choice b{font-size:calc(15px * var(--text-scale))}
+.state-choice span{font-size:calc(12.5px * var(--text-scale));color:var(--muted);line-height:1.35}
 
 /* ---------- предложение плана при первом запуске ---------- */
 .intro-box{padding:20px 20px 16px}
-.intro-box h2{font-size:21px;line-height:1.3;letter-spacing:-.01em;margin:0 0 8px}
-.intro-sub{color:var(--muted);font-size:14.5px;margin:0 0 12px}
+.intro-box h2{font-size:calc(21px * var(--text-scale));line-height:1.3;letter-spacing:-.01em;margin:0 0 8px}
+.intro-sub{color:var(--muted);font-size:calc(14.5px * var(--text-scale));margin:0 0 12px}
 #introPlan{min-height:104px}
 
 /* ---------- ссылки в подвале ---------- */
-.foot-links{display:flex;flex-wrap:wrap;align-items:center;margin:10px 0 0;font-size:13px}
+.foot-links{display:flex;flex-wrap:wrap;align-items:center;margin:10px 0 0;font-size:calc(13px * var(--text-scale))}
 .foot-links a{position:relative;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
 .foot-links a + a{padding-left:18px}
 .foot-links a + a::before{content:"·";position:absolute;left:6px;bottom:1px;color:var(--muted);opacity:.55}
 .foot-links a:hover{color:var(--ink);border-color:var(--accent)}
+
+/* ---------- кризисный маршрут ---------- */
+.home-crisis{margin:10px 0 0;font-size:calc(14px * var(--text-scale))}
+.home-crisis a,.foot-crisis a,.crisis-note a,.intro-crisis a{color:var(--alarm)}
+.foot-crisis{margin:0 0 8px;font-size:calc(13.5px * var(--text-scale))}
+.ov-crisis{display:block;margin:0 auto 18px;color:var(--alarm);font-size:calc(14px * var(--text-scale))}
+.crisis-note{margin:8px 0 0;font-size:calc(13.5px * var(--text-scale))}
+.intro-crisis{margin:-2px 0 12px;font-size:calc(13.5px * var(--text-scale));color:var(--alarm)}
 
 </style>
 </head>
@@ -383,6 +392,7 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:
       <p id="footNote"></p>
       <p id="footLimits"></p>
       <p class="foot-meta"><span id="storageNote"></span></p>
+      <p class="foot-crisis"><a href="#/crisis">Если есть мысли о самоповреждении — срочная помощь</a></p>
       <p class="foot-links">
         <a href="https://github.com/chipsfirst/hash" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/chipsfirst/hash/releases" target="_blank" rel="noopener noreferrer">Релизы</a>
@@ -397,8 +407,8 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:
 <div class="modal" id="search" hidden role="dialog" aria-modal="true" aria-labelledby="searchLabel">
   <div class="modal-box">
     <h2 id="searchLabel" class="sr-only">Поиск</h2>
-    <input type="text" id="searchInput" placeholder="Поиск по советам, сценариям, фразам" autocomplete="off" aria-label="Поиск">
-    <div id="searchResults" class="s-list"></div>
+    <input type="text" id="searchInput" placeholder="Поиск по советам, сценариям, фразам" autocomplete="off" aria-label="Поиск" role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
+    <div id="searchResults" class="s-list" role="listbox" aria-label="Результаты поиска"></div>
     <p class="modal-foot"><kbd>Esc</kbd> — закрыть · <kbd>Enter</kbd> — открыть первое</p>
   </div>
 </div>
@@ -407,6 +417,7 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:
   <div class="modal-box intro-box">
     <h2 id="introTitle">Что помогает вам, когда становится слишком много?</h2>
     <p class="intro-sub">Эти строки появятся последним шагом в режиме перегруза. Можно пропустить и заполнить позже в настройках.</p>
+    <p class="note intro-crisis">Это не терапия и не кризисная линия. Если есть мысли о самоповреждении — <a href="#/crisis" id="introCrisis">срочная помощь</a>.</p>
     <label for="introPlan" class="sr-only">План на перегруз</label>
     <textarea id="introPlan" rows="4" maxlength="500" placeholder="наушники в сумке&#10;выйти на улицу на пять минут"></textarea>
     <div class="row">
@@ -420,6 +431,7 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:
 <div class="overload" id="overload" role="dialog" aria-modal="true" aria-labelledby="ovLead" hidden>
   <div class="ov-inner">
     <p class="lead" id="ovLead">Сейчас слишком много.<br>Давайте по одному действию.</p>
+    <button class="link-btn ov-crisis" id="ovCrisis" type="button">Если есть мысли о самоповреждении — срочная помощь</button>
     <p class="step-num" id="ovStepNum">шаг 1 из 3</p>
     <p class="action" id="ovAction"></p>
     <div class="ov-btns">
@@ -475,7 +487,7 @@ const storage = {
 
 /* ===== js/core.js ===== */
 
-const DEFAULTS = { theme: "light", contrast: "normal", fs: 16.5, lastTimer: 25 };
+const DEFAULTS = { theme: "light", contrast: "normal", fs: 16.5, lastTimer: 25, simple: false };
 const settings = {
   data: { ...DEFAULTS, ...storage.get("settings", {}) },
 
@@ -490,15 +502,30 @@ const settings = {
     const root = document.documentElement;
     root.dataset.theme = d.theme;
     root.dataset.contrast = d.contrast;
+    root.dataset.simple = d.simple ? "true" : "false";
     root.style.setProperty("--fs", d.fs + "px");
+    const scale = Number(d.fs) / 16.5;
+    if (Number.isFinite(scale) && scale > 0) root.style.setProperty("--text-scale", String(scale));
   }
 };
+function safeLink(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  const candidate = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : "https://" + raw;
+  try {
+    const url = new URL(candidate);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
 const crisis = {
   get() {
-    return storage.get("crisis", { n: "", l: "" });
+    const c = storage.get("crisis", { n: "", l: "" });
+    return { n: String(c.n || ""), l: safeLink(c.l) };
   },
   set(n, l) {
-    storage.set("crisis", { n: n.trim(), l: l.trim() });
+    storage.set("crisis", { n: String(n || "").trim(), l: safeLink(l) });
   },
   tel() {
     const n = this.get().n;
@@ -770,11 +797,11 @@ const scenarios = [
       { t: "Составьте список заранее, с порядком, в котором вы будете идти по магазину." },
       { t: "Если шумно — касса самообслуживания обычно тише; если нет — можно надеть наушники." },
       { t: "На вопрос кассира можно отвечать коротко: «Пакет не нужен», «Картой»." },
-      { t: "Если очередь или звуки давят — выйдите и вернитесь позже. Покупка без срока." }
+      { t: "Если очередь или звуки давят — выйдите и вернитесь позже. Покупку можно отложить." }
     ],
     after: [
       "Вычеркните список — это видимый конец задачи, а не формальность.",
-      "Если купили не то, возврат можно сделать в другой день: у покупки нет срока на размышление."
+      "Если купили не то, возврат можно уточнить в магазине: условия и срок зависят от товара и закона."
     ]
   },
   {
@@ -790,7 +817,7 @@ const scenarios = [
       { t: "Перед звонком запишите первое предложение — например, кто вы и зачем звоните.", n: "Это снимает самую затратную часть: начало." },
       { t: "Начните с ответа на вопрос «слушаю»: «Добрый день, я по поводу…»." },
       { t: "Если не поняли — попросите повторить: «Повторите, пожалуйста, медленнее». Это обычная просьба." },
-      { t: "Если стало тяжело — можно сказать «мне нужно уточнить и перезвонить» и положить трубку. Это законный способ завершить." }
+      { t: "Если стало тяжело — можно сказать «мне нужно уточнить и перезвонить» и положить трубку. Это приемлемый способ завершить разговор, если он не экстренный." }
     ],
     after: [
       "Запишите итог звонка одной строкой, пока помните.",
@@ -803,13 +830,13 @@ const scenarios = [
 /* ===== js/content/tips.js ===== */
 const tips = [
   { cat: "сенсорика", q: "Слишком много звуков", a: "Сначала уберите самый громкий источник — наушники, окно, телефон на громкости. Одно действие, не весь мир.", c: "Если источник убрать нельзя, эффект будет меньше — тогда помогает уйти в другое место, а не «привыкнуть»." },
-  { cat: "общение", q: "Не знаю, уместно ли переспросить", a: "Один переспрос — «Повторите, пожалуйста» — обычно ничего не стоит и экономит больше, чем стоит.", c: "Если человек раздражён, переспрос может ничего не дать — тогда достаточно кивнуть и уточнить позже в письме." },
+  { cat: "общение", q: "Не знаю, уместно ли переспросить", a: "Один переспрос — «Повторите, пожалуйста» — обычно стоит меньше, чем кажется, и экономит больше, чем стоит.", c: "Если человек раздражён, переспрос может ничего не дать — тогда достаточно кивнуть и уточнить позже в письме." },
   { cat: "общение", q: "Разговор идёт слишком быстро", a: "Можно сказать: «Подождите, я запишу». Это пауза, а не ошибка.", c: "В некоторые моменты паузы не дадут — тогда попросите письменную версию." },
   { cat: "энергия", q: "Устал от людей раньше, чем ожидал", a: "Предупредите заранее и уйдите: «Мне нужно идти». Выход раньше — это забота о себе, а не невежливость.", c: "Не подходит, если от ухода зависит безопасность другого человека — тогда так и скажите." },
   { cat: "общение", q: "Не понимаю, чего от меня ждут", a: "Спросите прямо: «Что именно нужно от меня?» Формулировка «как это делается» помогает больше, чем «что не так».", c: "Если человек сам не знает — это тоже ответ: задача пока не сформулирована." },
   { cat: "организация", q: "Передо мной незнакомый набор действий", a: "Запишите порядок на листке и держите рядом — не нужно держать в голове.", c: "Если порядок может поменяться, помогает не полный список, а первое действие." },
   { cat: "сенсорика", q: "Музыка или свет в помещении невыносимы", a: "Попросите выключить или приглушить — один спокойный запрос. Если отказали, смените место.", c: "В общем помещении выключить могут не дать — тогда наушники и место у края." },
-  { cat: "сенсорика", q: "Хочется, чтобы никто не трогал", a: "Наушники, книга, место с краю — у стены или у выхода — читаемые знаки «не сейчас». Это честно и работает лучше слов.", c: "Некоторым людям такие знаки не читаются — тогда фраза «У меня сейчас пауза»." },
+  { cat: "сенсорика", q: "Хочется, чтобы никто не трогал", a: "Наушники, книга, место с краю — у стены или у выхода — читаемые знаки «не сейчас». Это честно; многим так проще, чем объяснять словами.", c: "Некоторым людям такие знаки не читаются — тогда фраза «У меня сейчас пауза»." },
   { cat: "организация", q: "Не могу начать задачу", a: "Разбейте на первый шаг, который меньше минуты. Открыть файл, написать одну строку.", c: "Если не идёт и после этого — это не лень: возможно, нужно отдохнуть или сменить обстановку." },
   { cat: "организация", q: "Сорвался ритм дня", a: "Не возвращайтесь к «полному» дню — начните с одного пункта.", c: "Если день не спасти, переносите важное, а не пытайтесь ускориться." },
   { cat: "общение", q: "Говорят «пойми намёк»", a: "Скажите спокойно: «Не понимаю намёков, скажите прямо» — это честно и экономит силы обоим.", c: "Иногда прямой вопрос воспримут как вызов — тогда уточните в письме." },
@@ -818,10 +845,10 @@ const tips = [
   { cat: "общение", q: "Разговоры о светских мелочах", a: "Поддержите тему, которая была задана, тремя фразами и задайте один вопрос. Дальше можно молчать.", c: "Если и это тяжело — необязательно участвовать; короткое «мне интересно послушать» тоже выход." },
   { cat: "общение", q: "Не хочется звонка", a: "Напишите сообщение с предложением обсудить в переписке — не всегда откажут.", c: "Если звонка не избежать — заранее выпишите две-три фразы и держите перед глазами." },
 
-  { group: "Тревожность", cat: "тревога", q: "Внезапно нахлынуло и стало страшно", a: "Назовите вслух или про себя: «Это тревога, она проходит». Дальше — одно физическое действие: опереться на что-то устойчивое, выпрямить спину, поставить обе ноги на пол.", c: "Если такое повторяется часто, сопровождается страхом смерти или избеганием мест — это повод к специалисту, а не повод «терпеть»." },
+  { group: "Тревожность", cat: "тревога", q: "Внезапно нахлынуло и стало страшно", a: "Назовите вслух или про себя: «Это тревога, она проходит». Дальше — одно физическое действие: опереться на что-то устойчивое, выпрямить спину, поставить обе ноги на пол.", c: "Если приступ впервые, необычный, есть боль в груди, нехватка воздуха или обморок — сначала врач или 112. Если такое повторяется часто, сопровождается страхом смерти или избеганием мест — это повод к специалисту, а не повод «терпеть»." },
   { group: "Тревожность", cat: "тревога", q: "Думаю по кругу об одном и том же", a: "Выпишите тревогу одной строкой и напишите под ней: «Что я могу сделать в ближайшие 24 часа». Часто ответ — «ничего», и это тоже ответ.", c: "Если размышления мешают спать и длятся неделями — это уже не «плохой день»; обсудите это со специалистом." },
   { group: "Тревожность", cat: "тревога", q: "Тревога перед звонком или встречей", a: "Заранее решите, что будете делать при первых признаках: одно место у выхода, одна фраза, одна минута тишины. План снижает тревогу не потому, что он «правильный», а потому что уменьшает неизвестность.", c: "Если страх настолько сильный, что вы отменяете важное, — это не пример для «переделки», это повод к консультации." },
-  { group: "Тревожность", cat: "тревога", q: "Плохое самочувствие на публике", a: "Скажите себе: «Это я, а не сломалось». Если есть возможность, выйдите на воздух на две минуты — без реакции других людей это обычно замечают меньше, чем кажется.", c: "Если покраснение, дрожь и страх привлекают больше внимания, чем реальность, — это часто социофобия, и она лечится у специалиста." },
+  { group: "Тревожность", cat: "тревога", q: "Плохое самочувствие на публике", a: "Скажите себе: «Это я, а не сломалось». Если есть возможность, выйдите на воздух на две минуты — без реакции других людей это обычно замечают меньше, чем кажется.", c: "Если покраснение, дрожь и страх мешают жить — это может быть социальная тревожность; с ней стоит обратиться к специалисту, а не терпеть." },
   { group: "Тревожность", cat: "тревога", q: "Ночные мысли не дают уснуть", a: "Оставьте блокнот у кровати и выпишите тревоги списком. Не решайте их — только перенесите с головы на бумагу.", c: "Если бессонница длится больше двух недель, лучше обсудить с врачом: иногда это симптом другого состояния." },
 
   { group: "СДВГ", cat: "сдвг", q: "Задачи начинаются с провала", a: "Начинайте не с задачи, а с настройки: таймер на 10 минут, один файл, одна строка. «Только десять минут» — это не метод лечения, но снижает порог входа.", c: "Если и это не срабатывает месяцами и это мешает работать или учиться — это повод для профессиональной оценки СДВГ, а не повод для самокритики." },
@@ -915,7 +942,7 @@ const glossary = [
     term: "Специальный интерес",
     full: "глубокая тема",
     def: "Тема, в которую человек погружается надолго и подробно. Она может давать отдых, опору и ощущение компетентности.",
-    why: "Это не «отвлечение от важного», а рабочая стратегия восстановления."
+    why: "Это не «отвлечение от важного»: многим это даёт отдых и опору, хотя восстановление после нагрузки не гарантировано."
   },
   {
     term: "Исполнительные функции",
@@ -996,8 +1023,8 @@ const library = [
     sec: "Блоги и сообщества",
     items: [
       { t: "r/autism", d: "Крупное сообщество Reddit: обсуждения от первых лиц, практика, а не медицинские советы.", u: "https://www.reddit.com/r/autism/" },
-      { t: "r/ADHD", d: "Сообщество СДВГ: опыт, лайфхаки, вопросы к специалистам.", u: "https://www.reddit.com/r/ADHD/" },
-      { t: "Wrong Planet", d: "Форум для людей с РАС и их близких.", u: "https://wrongplanet.net/" }
+      { t: "r/ADHD", d: "Сообщество СДВГ: опыт и лайфхаки; не медицинские советы.", u: "https://www.reddit.com/r/ADHD/" },
+      { t: "Wrong Planet", d: "Форум для людей с РАС и их близких: общение и опыт, не медицинские советы.", u: "https://wrongplanet.net/" }
     ]
   }
 ];
@@ -1234,19 +1261,20 @@ function homeView(root) {
       <span><b>Сейчас перегруз</b><span>Одно действие за раз. Остальное подождёт.</span></span>
       <span class="hero-go">Открыть →</span>
     </button>
+    <p class="home-crisis"><a href="#/crisis">Если сейчас небезопасно — срочная помощь</a></p>
 
     <h2 class="sec-h" style="margin-top:22px">Быстрый доступ</h2>
     <div class="grid g3">
       <a class="tile" href="#/scenarios"><b>Сценарии</b><span>Что будет происходить — заранее</span></a>
       <a class="tile" href="#/tips"><b>Советы</b><span>Короткие, с оговоркой «когда не подходит»</span></a>
       <a class="tile" href="#/phrases"><b>Фразы</b><span>Готовые слова на ситуацию</span></a>
-      <a class="tile" href="#/anxiety"><b>Тревожность</b><span>Приёмы на момент, когда тревога уже здесь</span></a>
-      <a class="tile" href="#/adhd"><b>СДВГ</b><span>Запуск задачи и удержание внимания</span></a>
+      <a class="tile" href="#/anxiety" data-simple-hide><b>Тревожность</b><span>Приёмы на момент, когда тревога уже здесь</span></a>
+      <a class="tile" href="#/adhd" data-simple-hide><b>СДВГ</b><span>Запуск задачи и удержание внимания</span></a>
       <a class="tile" href="#/focus"><b>Таймеры</b><span>Обратный отсчёт без серий и очков</span></a>
       <a class="tile" href="#/practices"><b>Практики</b><span>Спокойные занятия на минуту</span></a>
       <a class="tile" href="#/journal"><b>Записи</b><span>Свободным текстом, только у вас</span></a>
       <a class="tile" href="#/state"><b>Состояние</b><span>Короткая отметка, как сейчас</span></a>
-      <a class="tile" href="#/library"><b>Библиотека</b><span>Статьи и блоги со ссылками</span></a>
+      <a class="tile" href="#/library" data-simple-hide><b>Библиотека</b><span>Статьи и блоги со ссылками</span></a>
       <a class="tile" href="#/help"><b>Помощь и границы</b><span>Что приложение не делает</span></a>
     </div>`;
 
@@ -1454,6 +1482,10 @@ const anxietyExtra = `
       <button class="btn" type="button" data-open-overload>Сейчас перегруз</button>
       <a class="btn ghost" href="#/library">Материалы о тревоге</a>
     </div>
+  </div>
+  <div class="card">
+    <h3>Когда выход помогает, а когда — нет</h3>
+    <p>Выйти из шумного места — способ снизить сенсорную нагрузку. Но если из-за тревоги вы избегаете всё большего числа мест и разговоров, это может закреплять страх; тогда стоит обсудить это со специалистом.</p>
   </div>`;
 
 const adhdExtra = `
@@ -1568,6 +1600,7 @@ function journalView(root) {
         <button class="btn ghost" id="jClearAll" type="button">Удалить все записи</button>
       </div>
       <p class="note" id="jHint"></p>
+      <p class="note crisis-note">Если в записи есть мысли о самоповреждении — это не «перегруз». <a href="#/crisis">Срочная помощь</a>.</p>
     </div>
 
     <div class="j-tools">
@@ -1699,6 +1732,7 @@ function stateView(root) {
         <button class="btn primary" id="stateSave" type="button">Сохранить отметку</button>
       </div>
       <p class="note" id="stateHint">Отметка хранится только на этом устройстве и удаляется здесь же.</p>
+      <p class="note crisis-note">Если состояние связано с мыслями о самоповреждении — <a href="#/crisis">срочная помощь</a>.</p>
     </div>
 
     <h2 class="sec-h" id="stateHistoryHead">Ваши отметки</h2>
@@ -1813,7 +1847,7 @@ function practicesView(root) {
           <button class="btn primary" id="bStart" type="button">Начать</button>
           <button class="btn" id="bStop" type="button" disabled>Остановить</button>
         </div>
-        <p class="caveat">Если кружится голова или неприятно — остановитесь. Это не упражнение на снижение тревоги и не метод лечения.</p>
+        <p class="caveat">Если кружится голова, становится хуже, появляется страх или чувство, что вы отключаетесь, — остановитесь. Темп 4/6 — ориентир, а не обязанность: дышите так, как удобно, без задержек. Это не лечение.</p>
       </div>
 
       <div class="card">
@@ -1829,6 +1863,7 @@ function practicesView(root) {
       <div class="card">
         <h2>Пять вещей вокруг</h2>
         <p>Посмотрите вокруг и отметьте про себя то, что видите. Не обязательно все пять.</p>
+        <p class="note">Если смотреть вокруг тяжело, возьмите звук или прикосновение: назовите три звука или две текстуры. Если становится хуже — остановитесь.</p>
         <p class="note" id="fiveInfo" style="font-size:15px;color:var(--ink);min-height:44px"></p>
         <div class="row tight">
           <button class="btn" id="fiveNext" type="button">Следующая подсказка</button>
@@ -2212,6 +2247,7 @@ function helpView(root) {
 
   root.innerHTML = `
     ${pageHeader("Помощь", "Здесь описано, где заканчиваются возможности приложения.")}
+    <p class="note">Приложение рассчитано на взрослых. Если вам меньше 18, обсудите его использование со взрослым, которому доверяете.</p>
     <div class="grid g2">
       <div class="card">
         <h3>Что приложение делает</h3>
@@ -2224,9 +2260,10 @@ function helpView(root) {
       </div>
       <div class="card">
         <h3>Если нужна живая помощь</h3>
-        <p>При остром состоянии, мыслях о причинении себе вреда или ощущении, что жизнь невыносима, — обратитесь к специалисту или в службу экстренной помощи своего региона.</p>
+        <p>При остром состоянии, мыслях о причинении себе вреда или ощущении, что жизнь невыносима, — звоните 112 или обратитесь в службу экстренной помощи своего региона. Если вы не в России, номер зависит от страны.</p>
         ${numBlock}
-        <div class="row tight"><a class="btn" href="#/settings">Ввести номер в настройках</a></div>
+        <p class="note">Если есть мысли о самоповреждении — это не «перегруз». <a href="#/crisis">Открыть срочную помощь</a>.</p>
+        <div class="row tight"><a class="btn primary" href="#/crisis">Срочная помощь</a><a class="btn" href="#/settings">Ввести номер</a></div>
       </div>
       <div class="card">
         <h3>Если вы специалист или близкий</h3>
@@ -2238,6 +2275,42 @@ function helpView(root) {
         <div class="row tight"><a class="btn ghost" href="#/library">Источники и материалы</a></div>
       </div>
     </div>`;
+}
+
+
+/* ===== js/views/crisis.js ===== */
+function crisisView(root) {
+  root.innerHTML = `
+    ${pageHeader(
+      "Срочная помощь",
+      "Если есть мысли о самоповреждении или вы уже причинили себе вред — это не «перегруз». С этим не нужно оставаться одному."
+    )}
+    <div class="warn" style="margin-bottom:14px">
+      <p><b>Если опасность прямо сейчас — звоните 112.</b> Это единый номер экстренных служб в России. Скажите, что вам нужна помощь.</p>
+      <div class="row tight">
+        <a class="btn primary" href="tel:112">Позвонить 112</a>
+        <a class="btn" href="#/help">Другие контакты</a>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Позовите человека</h3>
+        <p>Позвоните или напишите тому, кому доверяете. Попросите побыть с вами или приехать. Если никого нет — 112.</p>
+      </div>
+      <div class="card">
+        <h3>Сначала безопасность</h3>
+        <p>Если можете, перейдите в безопасное место и уберите то, чем можно причинить вред. Не оставайтесь один.</p>
+      </div>
+      <div class="card">
+        <h3>Если вы уже причинили вред</h3>
+        <p>Звоните 112 и следуйте указаниям. Не ждите, пока станет хуже.</p>
+      </div>
+      <div class="card">
+        <h3>Если вы не в России</h3>
+        <p>Найдите номер экстренной помощи своей страны. Приложение не может определить ваш регион.</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px">Это не психологическая консультация и не кризисная линия. Приложение не оценивает риск и не заменяет помощь специалиста. <a href="#/help">Границы приложения</a>.</p>`;
 }
 
 
@@ -2258,6 +2331,49 @@ function collectData() {
     }
   }
   return dump;
+}
+
+function validateBackup(data) {
+  const keys = Object.keys(data).filter((k) => k.startsWith(PREFIX));
+  if (!keys.length) throw new Error("нет данных Тихо");
+  for (const k of keys) {
+    const v = data[k];
+    if (k === "tiho:journal") {
+      if (!Array.isArray(v) || v.some((n) => !n || typeof n !== "object" || typeof n.t !== "string")) {
+        throw new Error("журнал");
+      }
+    } else if (k === "tiho:stateLog") {
+      if (
+        !Array.isArray(v) ||
+        v.some(
+          (n) =>
+            !n ||
+            typeof n !== "object" ||
+            (n.factors != null && (!Array.isArray(n.factors) || n.factors.some((f) => typeof f !== "string"))) ||
+            (n.note != null && typeof n.note !== "string")
+        )
+      ) {
+        throw new Error("состояние");
+      }
+    } else if (k === "tiho:plan") {
+      if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) throw new Error("план");
+    } else if (k === "tiho:settings") {
+      if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("настройки");
+      if (v.fs != null && (typeof v.fs !== "number" || v.fs < 12 || v.fs > 24)) throw new Error("размер текста");
+      if (v.theme != null && !["light", "calm", "dark"].includes(v.theme)) throw new Error("тема");
+      if (v.contrast != null && !["normal", "high"].includes(v.contrast)) throw new Error("контраст");
+      if (v.simple != null && typeof v.simple !== "boolean") throw new Error("простой режим");
+    } else if (k === "tiho:crisis") {
+      if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("номер помощи");
+      if (v.n != null && typeof v.n !== "string") throw new Error("номер помощи");
+      if (v.l != null && typeof v.l !== "string") throw new Error("ссылка");
+    } else if (k === "tiho:planPromptSeen") {
+      if (typeof v !== "boolean") throw new Error("флаг");
+    } else if (k.startsWith("tiho:scNote:")) {
+      if (typeof v !== "string") throw new Error("заметка");
+    }
+  }
+  return keys;
 }
 function settingsView(root) {
   const d = settings.data;
@@ -2298,6 +2414,14 @@ function settingsView(root) {
           <button type="button" data-contrast="high" aria-pressed="${d.contrast === "high"}">Высокий</button>
         </div>
       </div>
+      <div class="field">
+        <label>Простой режим</label>
+        <div class="seg" role="group" aria-label="Простой режим">
+          <button type="button" data-simple="false" aria-pressed="${!d.simple}">Выкл</button>
+          <button type="button" data-simple="true" aria-pressed="${Boolean(d.simple)}">Вкл</button>
+        </div>
+      </div>
+      <p class="note" style="margin:8px 0 0">Скрывает «Тревожность», «СДВГ», «Факты», «Словарь» и «Библиотеку» — остаются основные инструменты.</p>
     </div>
 
     <h2 class="sec-h">Приложение</h2>
@@ -2336,6 +2460,7 @@ function settingsView(root) {
     <h2 class="sec-h">Данные</h2>
     <div class="card">
       <p class="note">Записи, заметки к сценариям и настройки хранятся в localStorage этого браузера. Очистка данных сайта удалит и их.</p>
+      <p class="note">Копия не шифруется: в ней есть записи и номер. На общем устройстве данные видны тому, кто пользуется браузером.</p>
       <div class="row tight">
         <button class="btn ghost" type="button" id="exportData">Скачать копию (JSON)</button>
         <button class="btn ghost" type="button" id="importBtn">Загрузить копию</button>
@@ -2356,6 +2481,10 @@ function settingsView(root) {
   const saveCrisis = () => {
     crisis.set(num.value, link.value);
     const v = crisis.get();
+    if (link.value.trim() && !v.l) {
+      cState.innerHTML = `<div class="notset">Ссылка не сохранена: нужен адрес http:// или https://.</div>`;
+      return;
+    }
     cState.innerHTML = v.n
       ? `<div class="ok">Сохранено на устройстве: ${escapeHtml(v.n)}</div>`
       : `<div class="notset">Пока пусто — номер не хранится.</div>`;
@@ -2375,6 +2504,7 @@ function settingsView(root) {
   bindSeg("fs", "fs", Number);
   bindSeg("theme", "theme");
   bindSeg("contrast", "contrast");
+  bindSeg("simple", "simple", (v) => v === "true");
 
   root.querySelector("[data-open-overload]").onclick = () => window.__tiho.openOverload();
 
@@ -2441,7 +2571,7 @@ function settingsView(root) {
     a.download = "tiho-backup-" + new Date().toISOString().slice(0, 10) + ".json";
     a.click();
     URL.revokeObjectURL(a.href);
-    dataState.textContent = "Файл копии скачан.";
+    dataState.textContent = "Файл копии скачан. В нём есть ваши записи и номер — храните его как личные данные.";
   };
 
   const file = root.querySelector("#importFile");
@@ -2454,18 +2584,20 @@ function settingsView(root) {
       const text = await f.text();
       const data = JSON.parse(text);
       if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("формат");
-      const keys = Object.keys(data).filter((k) => k.startsWith(PREFIX));
-      if (!keys.length) throw new Error("нет данных Тихо");
-      const ok = confirm(`Найдено записей: ${keys.length}. Заменить текущие данные этими?`);
+      const keys = validateBackup(data);
+      const ok = confirm(`Найдено записей: ${keys.length}. Загрузить их? Совпадающие данные будут заменены, остальные останутся.`);
       if (!ok) {
         file.value = "";
         return;
       }
-      keys.forEach((k) => localStorage.setItem(k, JSON.stringify(data[k])));
+      keys.forEach((k) => {
+        const value = k === "tiho:crisis" ? { n: String(data[k].n || ""), l: safeLink(data[k].l) } : data[k];
+        localStorage.setItem(k, JSON.stringify(value));
+      });
       dataState.textContent = "Данные загружены. Перезагружаю…";
       setTimeout(() => location.reload(), 700);
     } catch (err) {
-      dataState.textContent = "Не удалось прочитать файл: это не резервная копия Тихо.";
+      dataState.textContent = "Не удалось прочитать файл: это не резервная копия Тихо или в ней повреждены данные.";
       notice("Импорт не выполнен: файл не подходит.", "alarm");
     } finally {
       file.value = "";
@@ -2488,6 +2620,7 @@ function settingsView(root) {
 
 
 /* ===== js/main.js ===== */
+
 
 
 
@@ -2545,9 +2678,10 @@ window.__tiho = {
 settings.apply();
 
 /* ---------- навигация из одного словаря ---------- */
+const SIMPLE_HIDE = new Set(["anxiety", "adhd", "facts", "glossary", "library"]);
 const navEl = document.querySelector("#nav");
 navEl.innerHTML = ui.nav
-  .map((i) => `<a class="nav-i" href="#/${i.path}"><span class="nav-d"></span><span>${escapeHtml(i.label)}</span></a>`)
+  .map((i) => `<a class="nav-i" href="#/${i.path}"${SIMPLE_HIDE.has(i.path) ? " data-simple-hide" : ""}><span class="nav-d"></span><span>${escapeHtml(i.label)}</span></a>`)
   .join("");
 
 /* ---------- маршруты ---------- */
@@ -2566,6 +2700,7 @@ router.register("facts", factsView);
 router.register("glossary", glossaryView);
 router.register("library", libraryView);
 router.register("help", helpView);
+router.register("crisis", crisisView);
 router.register("settings", settingsView);
 
 /* ---------- кнопки «назад» и перегруза ---------- */
@@ -2581,14 +2716,25 @@ const side = document.querySelector("#side");
 const scrim = document.querySelector("#scrim");
 const menuBtn = document.querySelector("#menuBtn");
 
-function setMenu(open) {
+let menuUntrap = null;
+
+function setMenu(open, restoreFocus = false) {
   side.classList.toggle("open", open);
   scrim.hidden = !open;
   menuBtn.setAttribute("aria-expanded", String(open));
-  if (open) side.querySelector(".nav-i")?.focus();
+  if (open) {
+    menuUntrap = trapFocus(side);
+    side.querySelector(".nav-i")?.focus();
+  } else {
+    if (menuUntrap) {
+      menuUntrap();
+      menuUntrap = null;
+    }
+    if (restoreFocus) menuBtn.focus();
+  }
 }
 menuBtn.addEventListener("click", () => setMenu(!side.classList.contains("open")));
-scrim.addEventListener("click", () => setMenu(false));
+scrim.addEventListener("click", () => setMenu(false, true));
 const maybeOpenOverload = () => {
   if (location.hash.endsWith("/overload") && document.querySelector("#overload").hidden) openOverload();
 };
@@ -2613,6 +2759,7 @@ let searchUntrap = null;
 
 function openSearch() {
   searchModal.hidden = false;
+  searchInput.setAttribute("aria-expanded", "true");
   document.body.style.overflow = "hidden";
   searchInput.value = "";
   drawResults("");
@@ -2621,12 +2768,15 @@ function openSearch() {
 }
 function closeSearch() {
   searchModal.hidden = true;
+  searchInput.setAttribute("aria-expanded", "false");
+  searchInput.removeAttribute("aria-activedescendant");
   document.body.style.overflow = "";
   if (searchUntrap) searchUntrap();
   searchUntrap = null;
   searchBtn.focus();
 }
 function drawResults(q) {
+  searchInput.removeAttribute("aria-activedescendant");
   if (q.trim().length < 2) {
     searchList.innerHTML = `<p class="note" style="padding:6px 2px">${escapeHtml(ui.search.hint)}</p>`;
     return;
@@ -2639,7 +2789,7 @@ function drawResults(q) {
   searchList.innerHTML = res
     .map(
       (r, i) => `
-      <a class="s-item${i === 0 ? " active" : ""}" href="${escapeHtml(r.href)}"${
+      <a class="s-item${i === 0 ? " active" : ""}" id="sr-${i}" role="option" aria-selected="${i === 0}" href="${escapeHtml(r.href)}"${
         r.external ? ' target="_blank" rel="noopener noreferrer"' : ""
       }>
         <span class="s-sec">${escapeHtml(ui.search.sections[r.sec] || r.sec)}</span>
@@ -2648,6 +2798,7 @@ function drawResults(q) {
       </a>`
     )
     .join("");
+  searchInput.setAttribute("aria-activedescendant", "sr-0");
 }
 searchBtn.addEventListener("click", openSearch);
 searchInput.addEventListener("input", () => drawResults(searchInput.value));
@@ -2666,7 +2817,12 @@ function moveActive(delta) {
   let i = items.findIndex((el) => el.classList.contains("active"));
   if (i === -1) i = delta > 0 ? -1 : 0;
   i = (i + delta + items.length) % items.length;
-  items.forEach((el, j) => el.classList.toggle("active", j === i));
+  items.forEach((el, j) => {
+    const on = j === i;
+    el.classList.toggle("active", on);
+    el.setAttribute("aria-selected", String(on));
+  });
+  searchInput.setAttribute("aria-activedescendant", items[i].id);
   items[i].scrollIntoView({ block: "nearest" });
 }
 
@@ -2767,7 +2923,10 @@ function closeOverload() {
   document.body.style.overflow = "";
   if (ovUntrap) ovUntrap();
   ovUntrap = null;
-  document.querySelector("#overloadBtn")?.focus();
+  const back = window.matchMedia("(max-width:980px)").matches
+    ? document.querySelector("#overloadBtn2")
+    : document.querySelector("#overloadBtn");
+  back?.focus();
 }
 
 /* ---------- предложение заполнить план при первом запуске ---------- */
@@ -2788,6 +2947,7 @@ function maybeShowIntro() {
   const plan = storage.get("plan", []);
   if (plan.length || storage.get("planPromptSeen", false)) return;
   if (!document.querySelector("#overload").hidden) return;
+  if (location.hash.includes("/crisis")) return;
   intro.hidden = false;
   document.body.style.overflow = "hidden";
   introUntrap = trapFocus(intro);
@@ -2814,6 +2974,8 @@ document.querySelector("#introSkip").addEventListener("click", () => {
   storage.set("planPromptSeen", true);
   closeIntro();
 });
+
+document.querySelector("#introCrisis").addEventListener("click", () => closeIntro());
 
 document.querySelector("#overloadBtn").addEventListener("click", openOverload);
 document.querySelector("#overloadBtn2").addEventListener("click", openOverload);
@@ -2847,9 +3009,15 @@ document.querySelector("#ovExit").addEventListener("click", () => {
   router.go("home");
 });
 
+document.querySelector("#ovCrisis").addEventListener("click", () => {
+  closeOverload();
+  router.go("crisis");
+});
+
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !intro.hidden) closeIntro();
   if (e.key === "Escape" && !ov.hidden) closeOverload();
-  if (e.key === "Escape" && side.classList.contains("open")) setMenu(false);
+  if (e.key === "Escape" && side.classList.contains("open")) setMenu(false, true);
 });
 
 /* ---------- верхняя панель при скролле ---------- */

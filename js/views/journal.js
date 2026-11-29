@@ -24,6 +24,7 @@ export function journalView(root) {
         <button class="btn ghost" id="jClearAll" type="button">Удалить все записи</button>
       </div>
       <p class="note" id="jHint"></p>
+      <p class="note crisis-note">Если в записи есть мысли о самоповреждении — это не «перегруз». <a href="#/crisis">Срочная помощь</a>.</p>
     </div>
 
     <div class="j-tools">

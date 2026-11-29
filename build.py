@@ -37,6 +37,7 @@ ORDER = [
     "js/views/glossary.js",
     "js/views/library.js",
     "js/views/help.js",
+    "js/views/crisis.js",
     "js/views/settings.js",
     "js/main.js",
 ]

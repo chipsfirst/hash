@@ -1,6 +1,6 @@
 import { storage } from "./storage.js";
 
-const DEFAULTS = { theme: "light", contrast: "normal", fs: 16.5, lastTimer: 25 };
+const DEFAULTS = { theme: "light", contrast: "normal", fs: 16.5, lastTimer: 25, simple: false };
 
 export const settings = {
   data: { ...DEFAULTS, ...storage.get("settings", {}) },
@@ -16,16 +16,32 @@ export const settings = {
     const root = document.documentElement;
     root.dataset.theme = d.theme;
     root.dataset.contrast = d.contrast;
+    root.dataset.simple = d.simple ? "true" : "false";
     root.style.setProperty("--fs", d.fs + "px");
+    const scale = Number(d.fs) / 16.5;
+    if (Number.isFinite(scale) && scale > 0) root.style.setProperty("--text-scale", String(scale));
   }
 };
 
+export function safeLink(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  const candidate = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : "https://" + raw;
+  try {
+    const url = new URL(candidate);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 export const crisis = {
   get() {
-    return storage.get("crisis", { n: "", l: "" });
+    const c = storage.get("crisis", { n: "", l: "" });
+    return { n: String(c.n || ""), l: safeLink(c.l) };
   },
   set(n, l) {
-    storage.set("crisis", { n: n.trim(), l: l.trim() });
+    storage.set("crisis", { n: String(n || "").trim(), l: safeLink(l) });
   },
   tel() {
     const n = this.get().n;
