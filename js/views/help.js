@@ -6,7 +6,7 @@ export function helpView(root) {
     ? `<div class="ok">Номер сохранён на этом устройстве. <a href="${crisis.tel()}">Позвонить: ${escapeHtml(c.n)}</a>${
         c.l ? ` · <a href="${escapeHtml(c.l)}" target="_blank" rel="noopener noreferrer">официальный канал</a>` : ""
       }</div>`
-    : `<div class="notset">Номер не заполнен. Это осознанная граница прототипа: приложение не подставляет номер само.</div>`;
+    : `<div class="notset">Номер не заполнен. Это осознанная граница приложения: номер не подставляется автоматически.</div>`;
 
   root.innerHTML = `
     ${pageHeader("Помощь", "Здесь описано, где заканчиваются возможности приложения.")}

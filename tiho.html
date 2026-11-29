@@ -336,6 +336,12 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:
 .intro-sub{color:var(--muted);font-size:14.5px;margin:0 0 12px}
 #introPlan{min-height:104px}
 
+/* ---------- ссылки в подвале ---------- */
+.foot-links{display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:12.5px}
+.foot-links a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
+.foot-links a:hover{color:var(--ink);border-color:var(--accent)}
+.foot-links span{color:var(--line)}
+
 </style>
 </head>
 <body>
@@ -374,6 +380,13 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:
     <footer class="foot">
       <p id="footNote"></p>
       <p class="foot-meta"><span id="storageNote"></span></p>
+      <p class="foot-links">
+        <a href="https://github.com/chipsfirst/hash" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/chipsfirst/hash/releases" target="_blank" rel="noopener noreferrer">Релизы</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/chipsfirst/hash/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a>
+      </p>
     </footer>
   </div>
 </div>
@@ -670,7 +683,7 @@ const ui = {
     }
   },
   footer: {
-    note: "Тихо — инструмент самоконтроля и подготовки, не медицинское изделие. Номер психологической помощи не подставляется автоматически: его вводите вы в настройках. Приложение не ставит диагноз, не заменяет психотерапию и не работает как кризисная линия.",
+    note: "Тихо помогает подготовиться к ситуации, заметить состояние и пережить перегруз. Это не терапия и не замена специалисту: приложение не ставит диагноз и не работает как кризисная линия. Номер помощи не подставляется — его вводите вы в настройках.",
     storageOk: "Записи, заметки и настройки хранятся только в этом браузере и никуда не отправляются.",
     storageBad: "Хранилище браузера недоступно: записи не сохранятся. Это ограничение браузера, а не приложения.",
     storageFull: "Хранилище браузера заполнено — новые записи не сохранятся. Удалите старые записи или скачайте копию."
@@ -2193,7 +2206,7 @@ function helpView(root) {
     ? `<div class="ok">Номер сохранён на этом устройстве. <a href="${crisis.tel()}">Позвонить: ${escapeHtml(c.n)}</a>${
         c.l ? ` · <a href="${escapeHtml(c.l)}" target="_blank" rel="noopener noreferrer">официальный канал</a>` : ""
       }</div>`
-    : `<div class="notset">Номер не заполнен. Это осознанная граница прототипа: приложение не подставляет номер само.</div>`;
+    : `<div class="notset">Номер не заполнен. Это осознанная граница приложения: номер не подставляется автоматически.</div>`;
 
   root.innerHTML = `
     ${pageHeader("Помощь", "Здесь описано, где заканчиваются возможности приложения.")}
