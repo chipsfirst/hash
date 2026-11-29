@@ -88,7 +88,12 @@ function byName(view, params, heading, selector, minCount) {
   return ok ? true : `h1=${JSON.stringify(h1)}, ${selector || "—"}=${count} (нужно ≥${minCount})`;
 }
 
-test("Дом: заголовок, перегруз, плитки", () => byName(homeView, [], "Тихо", ".tile", 10));
+test("Дом: заголовок, перегруз, плитки", () => byName(homeView, [], "Тихо", ".tile", 4));
+test("Дом: все инструменты на месте", () => {
+  const el = render(homeView);
+  const links = el.querySelectorAll(".more-links a").length;
+  return links >= 8 || `ссылок=${links}`;
+});
 test("Дом: кнопка перегруза открывает режим", () => {
   const el = render(homeView);
   el.querySelector("[data-open-overload]").click();

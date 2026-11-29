@@ -353,6 +353,19 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:calc(11px * 
 .crisis-note{margin:8px 0 0;font-size:calc(13.5px * var(--text-scale))}
 .intro-crisis{margin:-2px 0 12px;font-size:calc(13.5px * var(--text-scale));color:var(--alarm)}
 
+/* ---------- главная ---------- */
+.home-primary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-plan{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 16px}
+.home-plan summary{cursor:pointer;padding:12px 0;font-weight:650;font-size:calc(15px * var(--text-scale))}
+.home-plan .ov-plan{padding:0 0 6px}
+.home-plan .note{margin:0 0 12px}
+.home-more{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+.home-more summary{cursor:pointer;color:var(--muted);font-size:calc(14px * var(--text-scale));padding:6px 0}
+.more-links{display:flex;flex-wrap:wrap;gap:8px 18px;padding:4px 0 2px}
+.more-links a{font-size:calc(14px * var(--text-scale))}
+html[data-simple="true"] .more-links [data-simple-hide]{display:none}
+@media (max-width:640px){.home-primary{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -1255,6 +1268,19 @@ const router = {
 
 /* ===== js/views/home.js ===== */
 function homeView(root) {
+  const plan = storage
+    .get("plan", [])
+    .filter((x) => typeof x === "string" && x.trim())
+    .slice(0, 4);
+  const planBlock = plan.length
+    ? `
+    <details class="home-plan">
+      <summary>Мой план на перегруз</summary>
+      <ul class="ov-plan">${plan.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
+      <p class="note"><a href="#/settings">Изменить план</a></p>
+    </details>`
+    : "";
+
   root.innerHTML = `
     ${pageHeader("Тихо", "Одно действие за раз. Выйти можно в любой момент.")}
     <button class="hero" type="button" data-open-overload>
@@ -1263,20 +1289,29 @@ function homeView(root) {
     </button>
     <p class="home-crisis"><a href="#/crisis">Если сейчас небезопасно — срочная помощь</a></p>
 
-    <h2 class="sec-h" style="margin-top:22px">Быстрый доступ</h2>
-    <div class="grid g3">
+    <h2 class="sec-h" style="margin-top:22px">Основное</h2>
+    <div class="grid home-primary">
       <a class="tile" href="#/scenarios"><b>Сценарии</b><span>Что будет происходить — заранее</span></a>
-      <a class="tile" href="#/tips"><b>Советы</b><span>Короткие, с оговоркой «когда не подходит»</span></a>
       <a class="tile" href="#/phrases"><b>Фразы</b><span>Готовые слова на ситуацию</span></a>
-      <a class="tile" href="#/anxiety" data-simple-hide><b>Тревожность</b><span>Приёмы на момент, когда тревога уже здесь</span></a>
-      <a class="tile" href="#/adhd" data-simple-hide><b>СДВГ</b><span>Запуск задачи и удержание внимания</span></a>
-      <a class="tile" href="#/focus"><b>Таймеры</b><span>Обратный отсчёт без серий и очков</span></a>
+      <a class="tile" href="#/tips"><b>Советы</b><span>Короткие, с оговоркой «когда не подходит»</span></a>
       <a class="tile" href="#/practices"><b>Практики</b><span>Спокойные занятия на минуту</span></a>
-      <a class="tile" href="#/journal"><b>Записи</b><span>Свободным текстом, только у вас</span></a>
-      <a class="tile" href="#/state"><b>Состояние</b><span>Короткая отметка, как сейчас</span></a>
-      <a class="tile" href="#/library" data-simple-hide><b>Библиотека</b><span>Статьи и блоги со ссылками</span></a>
-      <a class="tile" href="#/help"><b>Помощь и границы</b><span>Что приложение не делает</span></a>
-    </div>`;
+    </div>
+    ${planBlock}
+    <details class="home-more">
+      <summary>Все инструменты</summary>
+      <div class="more-links">
+        <a href="#/focus">Таймеры</a>
+        <a href="#/journal">Записи</a>
+        <a href="#/state">Состояние</a>
+        <a href="#/anxiety" data-simple-hide>Тревожность</a>
+        <a href="#/adhd" data-simple-hide>СДВГ</a>
+        <a href="#/facts" data-simple-hide>Факты</a>
+        <a href="#/glossary" data-simple-hide>Словарь</a>
+        <a href="#/library" data-simple-hide>Библиотека</a>
+        <a href="#/help">Помощь и границы</a>
+        <a href="#/settings">Настройки</a>
+      </div>
+    </details>`;
 
   root.querySelector("[data-open-overload]").onclick = () => window.__tiho.openOverload();
 }

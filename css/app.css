@@ -342,3 +342,16 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:calc(11px * 
 .ov-crisis{display:block;margin:0 auto 18px;color:var(--alarm);font-size:calc(14px * var(--text-scale))}
 .crisis-note{margin:8px 0 0;font-size:calc(13.5px * var(--text-scale))}
 .intro-crisis{margin:-2px 0 12px;font-size:calc(13.5px * var(--text-scale));color:var(--alarm)}
+
+/* ---------- главная ---------- */
+.home-primary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-plan{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 16px}
+.home-plan summary{cursor:pointer;padding:12px 0;font-weight:650;font-size:calc(15px * var(--text-scale))}
+.home-plan .ov-plan{padding:0 0 6px}
+.home-plan .note{margin:0 0 12px}
+.home-more{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+.home-more summary{cursor:pointer;color:var(--muted);font-size:calc(14px * var(--text-scale));padding:6px 0}
+.more-links{display:flex;flex-wrap:wrap;gap:8px 18px;padding:4px 0 2px}
+.more-links a{font-size:calc(14px * var(--text-scale))}
+html[data-simple="true"] .more-links [data-simple-hide]{display:none}
+@media (max-width:640px){.home-primary{grid-template-columns:1fr}}
