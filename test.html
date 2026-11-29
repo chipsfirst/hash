@@ -42,6 +42,7 @@ import { stateView } from "./js/views/state.js";
 import { practicesView } from "./js/views/practices.js";
 import { focusView } from "./js/views/focus.js";
 import { factsView } from "./js/views/facts.js";
+import { articlesView, articleView } from "./js/views/articles.js";
 import { glossaryView } from "./js/views/glossary.js";
 import { libraryView } from "./js/views/library.js";
 import { helpView } from "./js/views/help.js";
@@ -121,7 +122,14 @@ test("Записи: экран рисуется", () => {
   return (el.querySelector("h1")?.textContent === "Мои записи" && !!el.querySelector("#jText")) || "нет формы";
 });
 test("Состояние: пять вариантов отметки", () => byName(stateView, [], "Состояние", ".state-choice", 5));
-test("Практики: три карточки", () => byName(practicesView, [], "Практики", ".card", 3));
+test("Практики: шесть карточек", () => byName(practicesView, [], "Практики", ".card", 6));
+test("Практики: игра, мозаика и звуки", () => {
+  const el = render(practicesView);
+  return (
+    (!!el.querySelector("#memoryGrid") && !!el.querySelector("#mosaicGrid") && !!el.querySelector("#soundInfo")) ||
+    "нет новых практик"
+  );
+});
 test("Таймер: 25 минут по умолчанию", () => {
   const el = render(focusView);
   const clock = el.querySelector("#clock")?.textContent;
@@ -133,6 +141,18 @@ test("Таймер: 10 минут из ссылки", () => {
   return clock === "10:00" || `часы=${clock}`;
 });
 test("Факты: 7 карточек", () => byName(factsView, [], "Факты", ".card", 7));
+test("Статьи: три материала", () => {
+  const el = render(articlesView);
+  const cards = el.querySelectorAll(".card").length;
+  return cards === 3 || `статей=${cards}`;
+});
+test("Статья: текст и источники", () => {
+  const el = render(articleView, ["sensory"]);
+  return (
+    (el.textContent.includes("Сенсорная перегрузка") && el.querySelectorAll(".article-src a").length > 0) ||
+    "нет текста или источников"
+  );
+});
 test("Словарь: 10 терминов", () => byName(glossaryView, [], "Словарь", ".card", 10));
 test("Данные: у каждого термина есть пояснение", () =>
   glossary.every((g) => g.def.length > 30 && g.why.length > 10) || "у термина нет пояснения");
@@ -171,7 +191,7 @@ test("Данные: у каждого совета есть «когда не п
   tips.every((t) => typeof t.c === "string" && t.c.length > 10) || "у совета нет оговорки");
 test("Данные: фразы не пустые", () =>
   phraseGroups.every((g) => g.items.length > 0 && g.items.every((p) => p.trim().length > 3)) || "пустая фраза");
-test("Навигация: 15 разделов в словаре", () => ui.nav.length === 15 || `разделов=${ui.nav.length}`);
+test("Навигация: 16 разделов в словаре", () => ui.nav.length === 16 || `разделов=${ui.nav.length}`);
 
 const passed = results.filter((r) => r.ok).length;
 const failed = results.length - passed;

@@ -195,9 +195,14 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111815}
 @media (prefers-reduced-motion:reduce){.breath{transition:none}}
 
 /* ---------- игра ---------- */
-.sortgame{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:12px 0}
-@media (max-width:640px){.sortgame{grid-template-columns:repeat(5,1fr)}}
-.swatch{aspect-ratio:1;border:1px solid rgba(0,0,0,.1);border-radius:7px;padding:0;min-height:36px}
+.sortgame{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.swatch{aspect-ratio:1;width:100%;min-width:0;min-height:0;border:1px solid rgba(0,0,0,.1);border-radius:7px;padding:0}
+.memory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.mem-card{aspect-ratio:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--card);display:grid;place-items:center;font-size:calc(24px * var(--text-scale));color:var(--accent);padding:0}
+.mem-card.open{border-color:var(--accent);background:rgba(150,104,15,.08)}
+.mem-card.done{background:rgba(150,104,15,.16)}
+.mosaic{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
+.mos-cell{aspect-ratio:1;min-width:0;border:1px solid rgba(0,0,0,.08);border-radius:6px;padding:0}
 .swatch.sel{outline:3px solid var(--ink);outline-offset:2px}
 
 /* ---------- журнал ---------- */
@@ -363,6 +368,11 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:calc(11px * 
 .support-sec h3{font-size:calc(14px * var(--text-scale));color:var(--muted);font-weight:600;margin-bottom:4px}
 .support-sec p{white-space:pre-wrap;font-size:calc(15px * var(--text-scale));margin:0}
 .support-sec p.is-empty{color:var(--muted);font-style:italic}
+.article-body p{font-size:calc(16px * var(--text-scale));line-height:1.7;margin:0 0 14px;max-width:70ch}
+.article-boundary{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.article-src{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:calc(13.5px * var(--text-scale))}
+.article-src ul{margin:6px 0 0;padding-left:18px}
+.article-src li{margin:4px 0}
 @media (max-width:900px){.support-preview{position:static}}
 @media print{
   .support-form{display:none!important}

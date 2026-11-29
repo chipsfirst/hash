@@ -1,0 +1,43 @@
+import { pageHeader, escapeHtml } from "../core.js";
+import { articles } from "../content/articles.js";
+
+export function articlesView(root) {
+  root.innerHTML = `
+    ${pageHeader("Статьи", "Короткие тексты о сенсорике, маскинге и тревоге. Это не диагностика и не замена специалисту.")}
+    <div class="grid g2">
+      ${articles
+        .map(
+          (a) => `
+        <article class="card">
+          <h2>${escapeHtml(a.title)}</h2>
+          <p>${escapeHtml(a.intro)}</p>
+          <div class="row tight"><a class="btn ghost" href="#/articles/${a.id}">Читать</a></div>
+        </article>`
+        )
+        .join("")}
+    </div>`;
+}
+
+export function articleView(root, [id]) {
+  const a = articles.find((x) => x.id === id);
+  if (!a) {
+    location.replace("#/articles");
+    return;
+  }
+  root.innerHTML = `
+    ${pageHeader(a.title, escapeHtml(a.intro), "articles")}
+    <article class="card article-body">
+      ${a.body.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+      <p class="note article-boundary">Это образовательный текст, не диагностика и не замена специалисту.</p>
+      ${
+        a.sources && a.sources.length
+          ? `<div class="article-src"><b>Источники</b><ul>${a.sources
+              .map(
+                (s) =>
+                  `<li><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)}</a></li>`
+              )
+              .join("")}</ul></div>`
+          : ""
+      }
+    </article>`;
+}

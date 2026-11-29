@@ -58,6 +58,7 @@ export function homeView(root) {
         <a href="#/glossary" data-simple-hide>Словарь</a>
         <a href="#/library" data-simple-hide>Библиотека</a>
         <a href="#/card">Для близкого</a>
+        <a href="#/articles">Статьи</a>
         <a href="#/help">Помощь и границы</a>
         <a href="#/settings">Настройки</a>
       </div>

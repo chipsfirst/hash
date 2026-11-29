@@ -9,6 +9,7 @@ export const homeTools = [
   { path: "anxiety", title: "Тревожность", desc: "Приёмы, когда тревога уже здесь" },
   { path: "adhd", title: "СДВГ", desc: "Запуск задачи и удержание внимания" },
   { path: "facts", title: "Факты", desc: "Короткие факты со ссылками" },
+  { path: "articles", title: "Статьи", desc: "Короткие тексты о сенсорике и маскинге" },
   { path: "glossary", title: "Словарь", desc: "Термины простыми словами" },
   { path: "library", title: "Библиотека", desc: "Статьи и сообщества" },
   { path: "help", title: "Помощь и границы", desc: "Что приложение не делает" },

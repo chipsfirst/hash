@@ -39,6 +39,37 @@ export function practicesView(root) {
           <button class="btn ghost" id="fiveReset" type="button">С начала</button>
         </div>
       </div>
+
+      <div class="card">
+        <h2>Найди пару</h2>
+        <p>Четыре пары. Без таймера и счёта; пары можно не собирать до конца.</p>
+        <div class="memory" id="memoryGrid" role="group" aria-label="Игра «Найди пару»"></div>
+        <div class="row tight">
+          <button class="btn ghost" id="memoryNew" type="button">Новый набор</button>
+        </div>
+        <p class="caveat">Если становится нудно или неприятно — закройте. Это не тест памяти.</p>
+      </div>
+
+      <div class="card">
+        <h2>Мозаика</h2>
+        <p>Свободная сетка. Без цели и проверки: щёлкайте, чтобы менять оттенок.</p>
+        <div class="mosaic" id="mosaicGrid" role="group" aria-label="Мозаика"></div>
+        <div class="row tight">
+          <button class="btn ghost" id="mosaicClear" type="button">Очистить</button>
+        </div>
+        <p class="caveat">Остановиться можно в любой момент; «правильной» картинки нет.</p>
+      </div>
+
+      <div class="card">
+        <h2>Пять звуков</h2>
+        <p>Не обязательно слышать все. Если звуков нет — пропустите или посмотрите, что двигается.</p>
+        <p class="note" id="soundInfo" style="font-size:calc(15px * var(--text-scale));color:var(--ink);min-height:44px"></p>
+        <div class="row tight">
+          <button class="btn" id="soundNext" type="button">Следующий звук</button>
+          <button class="btn ghost" id="soundReset" type="button">С начала</button>
+        </div>
+        <p class="caveat">Если звуки раздражают или вы не слышите — не заставляйте себя.</p>
+      </div>
     </div>
 
     <div class="exitbox" style="margin-top:16px"><b>Останавливаться в любой момент нормально.</b> Это завершённая практика, а не провал.</div>`;
@@ -166,5 +197,126 @@ export function practicesView(root) {
   };
   drawFive();
 
-  return () => stopBreath();
+  /* ---------- найди пару ---------- */
+  const MEMORY = [
+    { sym: "●", name: "круг" },
+    { sym: "▲", name: "треугольник" },
+    { sym: "■", name: "квадрат" },
+    { sym: "◆", name: "ромб" }
+  ];
+  const memoryGrid = root.querySelector("#memoryGrid");
+  let memoryDeck = [];
+  let memoryOpen = [];
+  let memoryLock = false;
+  let memoryTimer = null;
+
+  function drawMemory() {
+    memoryGrid.innerHTML = memoryDeck
+      .map((c, i) => {
+        const shown = c.open || c.done;
+        return `<button class="mem-card${shown ? " open" : ""}${c.done ? " done" : ""}" type="button" data-mi="${i}" aria-label="${
+          shown ? c.name : "закрытая карточка"
+        }" aria-pressed="${shown}">${shown ? c.sym : ""}</button>`;
+      })
+      .join("");
+  }
+
+  function newMemory() {
+    memoryDeck = shuffle([...MEMORY, ...MEMORY]).map((c) => ({ ...c, open: false, done: false }));
+    memoryOpen = [];
+    memoryLock = false;
+    clearTimeout(memoryTimer);
+    drawMemory();
+  }
+
+  memoryGrid.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-mi]");
+    if (!b || memoryLock) return;
+    const i = Number(b.dataset.mi);
+    const c = memoryDeck[i];
+    if (!c || c.open || c.done) return;
+    c.open = true;
+    memoryOpen.push(i);
+    drawMemory();
+    if (memoryOpen.length < 2) return;
+    const [a, d] = memoryOpen;
+    if (memoryDeck[a].sym === memoryDeck[d].sym) {
+      memoryDeck[a].done = true;
+      memoryDeck[d].done = true;
+      memoryOpen = [];
+      drawMemory();
+      return;
+    }
+    memoryLock = true;
+    memoryTimer = setTimeout(() => {
+      memoryDeck[a].open = false;
+      memoryDeck[d].open = false;
+      memoryOpen = [];
+      memoryLock = false;
+      drawMemory();
+    }, 700);
+  });
+
+  root.querySelector("#memoryNew").onclick = newMemory;
+
+  /* ---------- мозаика ---------- */
+  const MOSAIC = ["#E8DCC8", "#DCC9AC", "#C9B08A", "#9E8155"];
+  const mosaicGrid = root.querySelector("#mosaicGrid");
+  let mosaic = Array(25).fill(0);
+
+  function drawMosaic() {
+    mosaicGrid.innerHTML = mosaic
+      .map(
+        (c, i) =>
+          `<button class="mos-cell" type="button" data-mo="${i}" style="background:${MOSAIC[c]}" aria-label="клетка ${
+            i + 1
+          }, оттенок ${c + 1}"></button>`
+      )
+      .join("");
+  }
+
+  mosaicGrid.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-mo]");
+    if (!b) return;
+    const i = Number(b.dataset.mo);
+    mosaic[i] = (mosaic[i] + 1) % MOSAIC.length;
+    drawMosaic();
+  });
+
+  root.querySelector("#mosaicClear").onclick = () => {
+    mosaic = Array(25).fill(0);
+    drawMosaic();
+  };
+
+  /* ---------- пять звуков ---------- */
+  const SOUNDS = [
+    "Самый дальний звук — тот, что на границе слышимости.",
+    "Самый близкий звук — возможно, ваше дыхание или одежда.",
+    "Звук справа от вас.",
+    "Звук слева от вас.",
+    "Звук, который повторяется: тиканье, шаги, шум техники."
+  ];
+  let soundIdx = 0;
+  const soundInfo = root.querySelector("#soundInfo");
+  const drawSound = () => {
+    soundInfo.textContent = `Звук ${soundIdx + 1} из ${SOUNDS.length}: ${SOUNDS[soundIdx]}`;
+  };
+
+  root.querySelector("#soundNext").onclick = () => {
+    soundIdx = (soundIdx + 1) % SOUNDS.length;
+    drawSound();
+  };
+  root.querySelector("#soundReset").onclick = () => {
+    soundIdx = 0;
+    drawSound();
+  };
+
+  newMemory();
+  drawMosaic();
+  drawSound();
+
+  return () => {
+    stopBreath();
+    clearTimeout(memoryTimer);
+  };
 }

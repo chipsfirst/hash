@@ -85,7 +85,8 @@ const LABELS = {
   anxiety: "Тревожность",
   adhd: "СДВГ",
   library: "Библиотека",
-  phrases: "Фразы"
+  phrases: "Фразы",
+  articles: "Все статьи"
 };
 
 export function pageHeader(title, sub, back) {

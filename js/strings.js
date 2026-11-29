@@ -13,6 +13,7 @@ export const ui = {
     { path: "journal", label: "Записи" },
     { path: "state", label: "Состояние" },
     { path: "facts", label: "Факты" },
+    { path: "articles", label: "Статьи" },
     { path: "glossary", label: "Словарь" },
     { path: "library", label: "Библиотека" },
     { path: "help", label: "Помощь" },
