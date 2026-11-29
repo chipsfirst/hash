@@ -30,7 +30,7 @@ export function buildIndex() {
     })
   );
 
-  facts.forEach((f) => items.push({ sec: "Факты", title: f.t, text: f.d + " " + (f.src || ""), href: "#/facts" }));
+  facts.forEach((f) => items.push({ sec: "Факты", title: f.t, text: f.d + " " + (f.src?.label || ""), href: "#/facts" }));
 
   glossary.forEach((g) =>
     items.push({ sec: "Словарь", title: g.term, text: g.full + " " + g.def + " " + g.why, href: "#/glossary" })
