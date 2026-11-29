@@ -122,12 +122,19 @@ test("Записи: экран рисуется", () => {
   return (el.querySelector("h1")?.textContent === "Мои записи" && !!el.querySelector("#jText")) || "нет формы";
 });
 test("Состояние: пять вариантов отметки", () => byName(stateView, [], "Состояние", ".state-choice", 5));
-test("Практики: шесть карточек", () => byName(practicesView, [], "Практики", ".card", 6));
+test("Практики: восемь карточек", () => byName(practicesView, [], "Практики", ".card", 8));
 test("Практики: игра, мозаика и звуки", () => {
   const el = render(practicesView);
   return (
     (!!el.querySelector("#memoryGrid") && !!el.querySelector("#mosaicGrid") && !!el.querySelector("#soundInfo")) ||
     "нет новых практик"
+  );
+});
+test("Практики: квадрат и 3-3-3", () => {
+  const el = render(practicesView);
+  return (
+    (!!el.querySelector("#squareBox") && !!el.querySelector("#groundInfo") && !!el.querySelector("#sqStart") && !!el.querySelector("#groundNext")) ||
+    "нет квадрата или 3-3-3"
   );
 });
 test("Таймер: 25 минут по умолчанию", () => {

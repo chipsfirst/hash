@@ -203,6 +203,15 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111815}
 .mem-card.done{background:rgba(150,104,15,.16)}
 .mosaic{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
 .mos-cell{aspect-ratio:1;min-width:0;border:1px solid rgba(0,0,0,.08);border-radius:6px;padding:0}
+.square{position:relative;width:180px;height:180px;margin:6px auto;border:1px solid var(--line);border-radius:14px}
+.sq-side{position:absolute;background:var(--accent);opacity:.22;border-radius:2px}
+.sq-top{left:10%;right:10%;top:0;height:4px}
+.sq-right{top:10%;bottom:10%;right:0;width:4px}
+.sq-bottom{left:10%;right:10%;bottom:0;height:4px}
+.sq-left{top:10%;bottom:10%;left:0;width:4px}
+.sq-side.active{opacity:1}
+.square-label{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(18px * var(--text-scale));font-weight:650;color:var(--ink)}
+@media (max-width:400px){.square{width:150px;height:150px}}
 .swatch.sel{outline:3px solid var(--ink);outline-offset:2px}
 
 /* ---------- журнал ---------- */

@@ -70,6 +70,34 @@ export function practicesView(root) {
         </div>
         <p class="caveat">Если звуки раздражают или вы не слышите — не заставляйте себя.</p>
       </div>
+
+      <div class="card">
+        <h2>Квадрат</h2>
+        <p>Вдох — пауза — выдох — пауза. Четыре стороны, четыре такта. Паузы можно пропустить.</p>
+        <div class="square" id="squareBox" aria-live="polite">
+          <span class="sq-side sq-top"></span>
+          <span class="sq-side sq-right"></span>
+          <span class="sq-side sq-bottom"></span>
+          <span class="sq-side sq-left"></span>
+          <span class="square-label" id="squareLabel">Готово</span>
+        </div>
+        <div class="row" style="justify-content:center">
+          <button class="btn primary" id="sqStart" type="button">Начать</button>
+          <button class="btn" id="sqStop" type="button" disabled>Остановить</button>
+        </div>
+        <p class="caveat">Если паузы неприятны, вызывают страх или головокружение — дышите без задержек или остановитесь. Темп можно уменьшить; не через силу.</p>
+      </div>
+
+      <div class="card">
+        <h2>Заземление 3-3-3</h2>
+        <p>Три предмета, три звука, три запаха — по одному шагу, без спешки.</p>
+        <p class="note" id="groundInfo" style="font-size:calc(15px * var(--text-scale));color:var(--ink);min-height:44px"></p>
+        <div class="row tight">
+          <button class="btn" id="groundNext" type="button">Следующий шаг</button>
+          <button class="btn ghost" id="groundReset" type="button">С начала</button>
+        </div>
+        <p class="caveat">Если запахи недоступны или неприятны — пропустите. Если становится хуже или вы отключаетесь — остановитесь.</p>
+      </div>
     </div>
 
     <div class="exitbox" style="margin-top:16px"><b>Останавливаться в любой момент нормально.</b> Это завершённая практика, а не провал.</div>`;
@@ -310,6 +338,75 @@ export function practicesView(root) {
     soundIdx = 0;
     drawSound();
   };
+
+  /* ---------- квадрат ---------- */
+  const SQ = [
+    { label: "Вдох", side: "sq-left", ms: 4000 },
+    { label: "Пауза", side: "sq-top", ms: 4000 },
+    { label: "Выдох", side: "sq-right", ms: 4000 },
+    { label: "Пауза", side: "sq-bottom", ms: 4000 }
+  ];
+  const squareBox = root.querySelector("#squareBox");
+  const squareLabel = root.querySelector("#squareLabel");
+  const sqStart = root.querySelector("#sqStart");
+  const sqStop = root.querySelector("#sqStop");
+  let sqTimer = null;
+  let sqIdx = 0;
+
+  const drawSquare = () => {
+    const p = SQ[sqIdx];
+    squareLabel.textContent = p.label;
+    squareBox.querySelectorAll(".sq-side").forEach((el) => el.classList.toggle("active", el.classList.contains(p.side)));
+  };
+
+  const squareCycle = () => {
+    drawSquare();
+    sqTimer = setTimeout(() => {
+      sqIdx = (sqIdx + 1) % SQ.length;
+      squareCycle();
+    }, SQ[sqIdx].ms);
+  };
+
+  const stopSquare = () => {
+    clearTimeout(sqTimer);
+    sqTimer = null;
+    sqIdx = 0;
+    squareBox.querySelectorAll(".sq-side").forEach((el) => el.classList.remove("active"));
+    squareLabel.textContent = "Готово";
+    sqStart.disabled = false;
+    sqStart.textContent = "Начать";
+    sqStop.disabled = true;
+  };
+
+  sqStart.addEventListener("click", () => {
+    sqStart.disabled = true;
+    sqStart.textContent = "Идёт…";
+    sqStop.disabled = false;
+    sqIdx = 0;
+    squareCycle();
+  });
+  sqStop.addEventListener("click", stopSquare);
+
+  /* ---------- заземление 3-3-3 ---------- */
+  const GROUND = [
+    "Три предмета: назовите три вещи, которые видите. Можно мысленно.",
+    "Три звука: назовите три звука — близких или дальних.",
+    "Три запаха: если можете и это безопасно, назовите три запаха. Если нет — пропустите."
+  ];
+  let groundIdx = 0;
+  const groundInfo = root.querySelector("#groundInfo");
+  const drawGround = () => {
+    groundInfo.textContent = `Шаг ${groundIdx + 1} из ${GROUND.length}: ${GROUND[groundIdx]}`;
+  };
+  root.querySelector("#groundNext").onclick = () => {
+    groundIdx = (groundIdx + 1) % GROUND.length;
+    drawGround();
+  };
+  root.querySelector("#groundReset").onclick = () => {
+    groundIdx = 0;
+    drawGround();
+  };
+  drawGround();
 
   newMemory();
   drawMosaic();
