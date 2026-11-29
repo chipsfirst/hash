@@ -22,6 +22,7 @@ ORDER = [
     "js/content/state.js",
     "js/content/library.js",
     "js/content/phrases.js",
+    "js/content/home.js",
     "js/search.js",
     "js/router.js",
     "js/views/home.js",
@@ -38,6 +39,7 @@ ORDER = [
     "js/views/library.js",
     "js/views/help.js",
     "js/views/crisis.js",
+    "js/views/card.js",
     "js/views/settings.js",
     "js/main.js",
 ]

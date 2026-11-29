@@ -26,6 +26,8 @@ export function scenarioView(root, [id]) {
     return;
   }
 
+  storage.set("lastScenario", { id: s.id, at: Date.now() });
+
   root.innerHTML = `
     ${pageHeader(s.title, escapeHtml(s.intro), "scenarios")}
     ${canSpeak() ? `<div class="row tight" style="margin-top:-10px"><button class="btn ghost" id="scSpeak" type="button">Прослушать сценарий</button></div>` : ""}

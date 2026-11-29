@@ -154,7 +154,7 @@ html[data-theme="dark"] .btn.primary{color:#111815}
 .row.tight{margin-top:8px}
 .link-btn{background:none;border:none;padding:0;color:var(--accent);font-size:calc(14px * var(--text-scale));text-decoration:underline;text-underline-offset:3px}
 
-input[type=text],input[type=tel],textarea{
+input[type=text],input[type=tel],textarea,select{
   width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;
   background:var(--bg);color:var(--ink);font:inherit;font-size:calc(15px * var(--text-scale));line-height:1.45
 }
@@ -355,6 +355,31 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:calc(11px * 
 
 /* ---------- главная ---------- */
 .home-primary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-last{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;color:var(--ink)}
+.home-last:hover{border-color:var(--accent)}
+.home-last-k{font-size:calc(11.5px * var(--text-scale));letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;white-space:nowrap}
+.home-last-t{flex:1;min-width:0;font-weight:600;font-size:calc(15px * var(--text-scale));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-last-go{font-size:calc(13.5px * var(--text-scale));color:var(--muted);white-space:nowrap}
+.home-tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.home-tile-grid .field{padding:0;border-bottom:none}
+.home-tile-grid select{margin-top:6px}
+@media (max-width:640px){.home-tile-grid{grid-template-columns:1fr}}
+.support-layout{align-items:start}
+.support-form .field{padding:12px 0}
+.support-form textarea{margin-top:6px}
+.support-preview{position:sticky;top:82px}
+.support-kicker{margin:0 0 6px;font-size:calc(12px * var(--text-scale));letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.support-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.support-sec h3{font-size:calc(14px * var(--text-scale));color:var(--muted);font-weight:600;margin-bottom:4px}
+.support-sec p{white-space:pre-wrap;font-size:calc(15px * var(--text-scale));margin:0}
+.support-sec p.is-empty{color:var(--muted);font-style:italic}
+@media (max-width:900px){.support-preview{position:static}}
+@media print{
+  .support-form{display:none!important}
+  .support-layout{display:block}
+  .support-preview{position:static;border:none;box-shadow:none;padding:0}
+  .foot{display:none!important}
+}
 .home-plan{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 16px}
 .home-plan summary{cursor:pointer;padding:12px 0;font-weight:650;font-size:calc(15px * var(--text-scale))}
 .home-plan .ov-plan{padding:0 0 6px}
@@ -500,7 +525,14 @@ const storage = {
 
 /* ===== js/core.js ===== */
 
-const DEFAULTS = { theme: "light", contrast: "normal", fs: 16.5, lastTimer: 25, simple: false };
+const DEFAULTS = {
+  theme: "light",
+  contrast: "normal",
+  fs: 16.5,
+  lastTimer: 25,
+  simple: false,
+  homeTiles: ["scenarios", "phrases", "tips", "practices"]
+};
 const settings = {
   data: { ...DEFAULTS, ...storage.get("settings", {}) },
 
@@ -1009,6 +1041,13 @@ const library = [
     ]
   },
   {
+    sec: "Русскоязычные",
+    items: [
+      { t: "Антон тут рядом — получить помощь", d: "Фонд помогает детям, подросткам и взрослым с аутизмом и их близким; программы — в Санкт-Петербурге.", u: "https://antontut.ru/get-help/" },
+      { t: "Аутизм-Регионы", d: "Ассоциация НКО, созданных родителями и близкими детей с РАС; карта организаций по регионам России.", u: "https://autismregions.ru/" }
+    ]
+  },
+  {
     sec: "Про аутизм и нейроразнообразие",
     items: [
       { t: "Autism Europe", d: "Европейская ассоциация; материалы для взрослых с РАС и их близких.", u: "https://www.autismeurope.org/" },
@@ -1114,6 +1153,34 @@ const phraseGroups = [
     ]
   }
 ];
+
+
+/* ===== js/content/home.js ===== */
+const homeTools = [
+  { path: "scenarios", title: "Сценарии", desc: "Что будет происходить — заранее" },
+  { path: "phrases", title: "Фразы", desc: "Готовые слова на ситуацию" },
+  { path: "tips", title: "Советы", desc: "Короткие, с оговоркой «когда не подходит»" },
+  { path: "practices", title: "Практики", desc: "Спокойные занятия на минуту" },
+  { path: "focus", title: "Таймеры", desc: "Обратный отсчёт без серий и очков" },
+  { path: "journal", title: "Записи", desc: "Свободным текстом, только у вас" },
+  { path: "state", title: "Состояние", desc: "Короткая отметка, как сейчас" },
+  { path: "anxiety", title: "Тревожность", desc: "Приёмы, когда тревога уже здесь" },
+  { path: "adhd", title: "СДВГ", desc: "Запуск задачи и удержание внимания" },
+  { path: "facts", title: "Факты", desc: "Короткие факты со ссылками" },
+  { path: "glossary", title: "Словарь", desc: "Термины простыми словами" },
+  { path: "library", title: "Библиотека", desc: "Статьи и сообщества" },
+  { path: "help", title: "Помощь и границы", desc: "Что приложение не делает" },
+  { path: "card", title: "Для близкого", desc: "Что мне помогает — коротко" }
+];
+const defaultHomeTiles = ["scenarios", "phrases", "tips", "practices"];
+function pickHomeTiles(value) {
+  const out = [];
+  for (const p of [...(Array.isArray(value) ? value : []), ...defaultHomeTiles]) {
+    if (homeTools.some((t) => t.path === p) && !out.includes(p)) out.push(p);
+    if (out.length === 4) break;
+  }
+  return out;
+}
 
 
 /* ===== js/search.js ===== */
@@ -1277,9 +1344,22 @@ function homeView(root) {
     <details class="home-plan">
       <summary>Мой план на перегруз</summary>
       <ul class="ov-plan">${plan.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
-      <p class="note"><a href="#/settings">Изменить план</a></p>
+      <p class="note"><a href="#/settings">Изменить план</a> · <a href="#/card">Для близкого</a></p>
     </details>`
     : "";
+
+  const last = storage.get("lastScenario", null);
+  const lastScenario = last && scenarios.find((s) => s.id === last.id);
+  const lastBlock = lastScenario
+    ? `<a class="home-last" href="#/scenarios/${lastScenario.id}">
+        <span class="home-last-k">Продолжить</span>
+        <span class="home-last-t">${escapeHtml(lastScenario.title)}</span>
+        <span class="home-last-go">Открыть →</span>
+      </a>`
+    : "";
+
+  const primaryTiles = pickHomeTiles(settings.data.homeTiles)
+    .map((path) => homeTools.find((t) => t.path === path));
 
   root.innerHTML = `
     ${pageHeader("Тихо", "Одно действие за раз. Выйти можно в любой момент.")}
@@ -1288,13 +1368,13 @@ function homeView(root) {
       <span class="hero-go">Открыть →</span>
     </button>
     <p class="home-crisis"><a href="#/crisis">Если сейчас небезопасно — срочная помощь</a></p>
+    ${lastBlock}
 
     <h2 class="sec-h" style="margin-top:22px">Основное</h2>
     <div class="grid home-primary">
-      <a class="tile" href="#/scenarios"><b>Сценарии</b><span>Что будет происходить — заранее</span></a>
-      <a class="tile" href="#/phrases"><b>Фразы</b><span>Готовые слова на ситуацию</span></a>
-      <a class="tile" href="#/tips"><b>Советы</b><span>Короткие, с оговоркой «когда не подходит»</span></a>
-      <a class="tile" href="#/practices"><b>Практики</b><span>Спокойные занятия на минуту</span></a>
+      ${primaryTiles
+        .map((t) => `<a class="tile" href="#/${t.path}"><b>${escapeHtml(t.title)}</b><span>${escapeHtml(t.desc)}</span></a>`)
+        .join("")}
     </div>
     ${planBlock}
     <details class="home-more">
@@ -1308,6 +1388,7 @@ function homeView(root) {
         <a href="#/facts" data-simple-hide>Факты</a>
         <a href="#/glossary" data-simple-hide>Словарь</a>
         <a href="#/library" data-simple-hide>Библиотека</a>
+        <a href="#/card">Для близкого</a>
         <a href="#/help">Помощь и границы</a>
         <a href="#/settings">Настройки</a>
       </div>
@@ -1340,6 +1421,8 @@ function scenarioView(root, [id]) {
     location.replace("#/scenarios");
     return;
   }
+
+  storage.set("lastScenario", { id: s.id, at: Date.now() });
 
   root.innerHTML = `
     ${pageHeader(s.title, escapeHtml(s.intro), "scenarios")}
@@ -2349,7 +2432,155 @@ function crisisView(root) {
 }
 
 
+/* ===== js/views/card.js ===== */
+
+
+const KEY = "supportCard";
+
+function readCard() {
+  const saved = storage.get(KEY, null);
+  if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+    return {
+      helps: String(saved.helps || ""),
+      asks: String(saved.asks || ""),
+      avoid: String(saved.avoid || "")
+    };
+  }
+  const plan = storage
+    .get("plan", [])
+    .filter((x) => typeof x === "string" && x.trim())
+    .slice(0, 4);
+  return { helps: plan.join("\n"), asks: "", avoid: "" };
+}
+function cardView(root) {
+  const data = readCard();
+  root.innerHTML = `
+    ${pageHeader(
+      "Для близкого",
+      "Короткая карточка: что помогает, о чём попросить и чего лучше не делать. Это ваши слова, не медицинская инструкция."
+    )}
+    <div class="grid g2 support-layout">
+      <div class="card support-form">
+        <div class="field col">
+          <label for="cardHelps">Что мне помогает</label>
+          <textarea id="cardHelps" rows="4" maxlength="600" placeholder="наушники, пауза, выйти на улицу">${escapeHtml(data.helps)}</textarea>
+        </div>
+        <div class="field col">
+          <label for="cardAsks">О чём я прошу</label>
+          <textarea id="cardAsks" rows="3" maxlength="400" placeholder="говорите коротко, дайте паузу">${escapeHtml(data.asks)}</textarea>
+        </div>
+        <div class="field col">
+          <label for="cardAvoid">Чего лучше не делать</label>
+          <textarea id="cardAvoid" rows="3" maxlength="400" placeholder="не трогать без предупреждения, не торопить">${escapeHtml(data.avoid)}</textarea>
+        </div>
+        <div class="row tight">
+          <button class="btn primary" id="cardSave" type="button">Сохранить</button>
+          <button class="btn" id="cardCopy" type="button">Скопировать текст</button>
+          <button class="btn ghost" id="cardPrint" type="button">Печать</button>
+        </div>
+        <p class="note" id="cardState">Хранится только на этом устройстве.</p>
+      </div>
+      <div class="card support-preview" id="cardPreview">
+        <p class="support-kicker">Если мне трудно</p>
+        <p class="note">Пожалуйста, отнеситесь к этому как к моей просьбе, а не как к медицинской инструкции.</p>
+        <div class="support-sec"><h3>Что помогает</h3><p id="pvHelps"></p></div>
+        <div class="support-sec"><h3>О чём прошу</h3><p id="pvAsks"></p></div>
+        <div class="support-sec"><h3>Чего лучше не делать</h3><p id="pvAvoid"></p></div>
+        <p class="note" id="pvEmpty">Заполните поля слева — карточка обновится.</p>
+      </div>
+    </div>`;
+
+  const fields = {
+    helps: root.querySelector("#cardHelps"),
+    asks: root.querySelector("#cardAsks"),
+    avoid: root.querySelector("#cardAvoid")
+  };
+  const state = root.querySelector("#cardState");
+  const empty = root.querySelector("#pvEmpty");
+  const preview = {
+    helps: root.querySelector("#pvHelps"),
+    asks: root.querySelector("#pvAsks"),
+    avoid: root.querySelector("#pvAvoid")
+  };
+
+  const values = () => ({
+    helps: fields.helps.value.trim(),
+    asks: fields.asks.value.trim(),
+    avoid: fields.avoid.value.trim()
+  });
+
+  const drawPreview = () => {
+    const v = values();
+    Object.keys(preview).forEach((key) => {
+      preview[key].textContent = v[key] || "—";
+      preview[key].classList.toggle("is-empty", !v[key]);
+    });
+    empty.hidden = Boolean(v.helps || v.asks || v.avoid);
+  };
+
+  const buildText = () => {
+    const v = values();
+    const lines = ["Если мне трудно:"];
+    if (v.helps) lines.push("Что помогает: " + v.helps);
+    if (v.asks) lines.push("О чём прошу: " + v.asks);
+    if (v.avoid) lines.push("Чего лучше не делать: " + v.avoid);
+    return lines.join("\n\n");
+  };
+
+  Object.values(fields).forEach((field) => {
+    field.addEventListener("input", () => {
+      drawPreview();
+      state.textContent = "Есть несохранённые изменения.";
+    });
+  });
+
+  root.querySelector("#cardSave").onclick = () => {
+    storage.set(KEY, values());
+    state.textContent = "Сохранено на этом устройстве.";
+  };
+
+  root.querySelector("#cardCopy").onclick = async () => {
+    const v = values();
+    if (!v.helps && !v.asks && !v.avoid) {
+      state.textContent = "Сначала заполните хотя бы одно поле.";
+      return;
+    }
+    const text = buildText();
+    try {
+      await navigator.clipboard.writeText(text);
+      state.textContent = "Скопировано. Вставьте в сообщение близкому.";
+      return;
+    } catch {
+      /* нужен запасной путь для браузеров без Clipboard API */
+    }
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.append(area);
+    area.select();
+    try {
+      document.execCommand("copy");
+      state.textContent = "Скопировано. Вставьте в сообщение близкому.";
+    } catch {
+      state.textContent = "Не удалось скопировать — выделите текст карточки вручную.";
+    }
+    area.remove();
+  };
+
+  root.querySelector("#cardPrint").onclick = () => {
+    const v = values();
+    if (!v.helps && !v.asks && !v.avoid) {
+      state.textContent = "Сначала заполните хотя бы одно поле.";
+      return;
+    }
+    window.print();
+  };
+
+  drawPreview();
+}
+
+
 /* ===== js/views/settings.js ===== */
+
 
 
 const PREFIX = "tiho:";
@@ -2398,6 +2629,9 @@ function validateBackup(data) {
       if (v.theme != null && !["light", "calm", "dark"].includes(v.theme)) throw new Error("тема");
       if (v.contrast != null && !["normal", "high"].includes(v.contrast)) throw new Error("контраст");
       if (v.simple != null && typeof v.simple !== "boolean") throw new Error("простой режим");
+      if (v.homeTiles != null && (!Array.isArray(v.homeTiles) || v.homeTiles.some((x) => typeof x !== "string"))) {
+        throw new Error("плитки главной");
+      }
     } else if (k === "tiho:crisis") {
       if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("номер помощи");
       if (v.n != null && typeof v.n !== "string") throw new Error("номер помощи");
@@ -2413,6 +2647,7 @@ function validateBackup(data) {
 function settingsView(root) {
   const d = settings.data;
   const c = crisis.get();
+  const homeTiles = pickHomeTiles(d.homeTiles);
 
   root.innerHTML = `
     ${pageHeader("Настройки", "Сохраняются только в этом браузере.")}
@@ -2457,6 +2692,27 @@ function settingsView(root) {
         </div>
       </div>
       <p class="note" style="margin:8px 0 0">Скрывает «Тревожность», «СДВГ», «Факты», «Словарь» и «Библиотеку» — остаются основные инструменты.</p>
+    </div>
+
+    <h2 class="sec-h">Главная</h2>
+    <div class="card">
+      <p class="note" style="margin:0 0 10px">Четыре плитки, которые видны сразу. Остальное — в «Все инструменты».</p>
+      <div class="home-tile-grid">
+        ${[0, 1, 2, 3]
+          .map(
+            (i) => `
+          <label class="field col">
+            <span>Плитка ${i + 1}</span>
+            <select data-home-slot="${i}">
+              ${homeTools
+                .map((t) => `<option value="${t.path}"${homeTiles[i] === t.path ? " selected" : ""}>${escapeHtml(t.title)}</option>`)
+                .join("")}
+            </select>
+          </label>`
+          )
+          .join("")}
+      </div>
+      <p class="note" id="homeTilesState">Порядок можно менять.</p>
     </div>
 
     <h2 class="sec-h">Приложение</h2>
@@ -2540,6 +2796,20 @@ function settingsView(root) {
   bindSeg("theme", "theme");
   bindSeg("contrast", "contrast");
   bindSeg("simple", "simple", (v) => v === "true");
+
+  const homeSlots = [...root.querySelectorAll("[data-home-slot]")];
+  const homeTilesState = root.querySelector("#homeTilesState");
+  homeSlots.forEach((slot) =>
+    slot.addEventListener("change", () => {
+      const raw = homeSlots.map((s) => s.value);
+      const next = pickHomeTiles(raw);
+      settings.save({ homeTiles: next });
+      homeSlots.forEach((s, i) => (s.value = next[i]));
+      homeTilesState.textContent = next.some((p, i) => p !== raw[i])
+        ? "Повторы заменены — сохранены четыре разные плитки."
+        : "Сохранено.";
+    })
+  );
 
   root.querySelector("[data-open-overload]").onclick = () => window.__tiho.openOverload();
 
@@ -2674,6 +2944,7 @@ function settingsView(root) {
 
 
 
+
 /* ---------- установка приложения ---------- */
 let deferredPrompt = null;
 
@@ -2736,6 +3007,7 @@ router.register("glossary", glossaryView);
 router.register("library", libraryView);
 router.register("help", helpView);
 router.register("crisis", crisisView);
+router.register("card", cardView);
 router.register("settings", settingsView);
 
 /* ---------- кнопки «назад» и перегруза ---------- */

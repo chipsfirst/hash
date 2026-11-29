@@ -1,5 +1,7 @@
-import { pageHeader, escapeHtml } from "../core.js";
+import { pageHeader, escapeHtml, settings } from "../core.js";
 import { storage } from "../storage.js";
+import { scenarios } from "../content/scenarios.js";
+import { homeTools, pickHomeTiles } from "../content/home.js";
 
 export function homeView(root) {
   const plan = storage
@@ -11,9 +13,22 @@ export function homeView(root) {
     <details class="home-plan">
       <summary>Мой план на перегруз</summary>
       <ul class="ov-plan">${plan.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
-      <p class="note"><a href="#/settings">Изменить план</a></p>
+      <p class="note"><a href="#/settings">Изменить план</a> · <a href="#/card">Для близкого</a></p>
     </details>`
     : "";
+
+  const last = storage.get("lastScenario", null);
+  const lastScenario = last && scenarios.find((s) => s.id === last.id);
+  const lastBlock = lastScenario
+    ? `<a class="home-last" href="#/scenarios/${lastScenario.id}">
+        <span class="home-last-k">Продолжить</span>
+        <span class="home-last-t">${escapeHtml(lastScenario.title)}</span>
+        <span class="home-last-go">Открыть →</span>
+      </a>`
+    : "";
+
+  const primaryTiles = pickHomeTiles(settings.data.homeTiles)
+    .map((path) => homeTools.find((t) => t.path === path));
 
   root.innerHTML = `
     ${pageHeader("Тихо", "Одно действие за раз. Выйти можно в любой момент.")}
@@ -22,13 +37,13 @@ export function homeView(root) {
       <span class="hero-go">Открыть →</span>
     </button>
     <p class="home-crisis"><a href="#/crisis">Если сейчас небезопасно — срочная помощь</a></p>
+    ${lastBlock}
 
     <h2 class="sec-h" style="margin-top:22px">Основное</h2>
     <div class="grid home-primary">
-      <a class="tile" href="#/scenarios"><b>Сценарии</b><span>Что будет происходить — заранее</span></a>
-      <a class="tile" href="#/phrases"><b>Фразы</b><span>Готовые слова на ситуацию</span></a>
-      <a class="tile" href="#/tips"><b>Советы</b><span>Короткие, с оговоркой «когда не подходит»</span></a>
-      <a class="tile" href="#/practices"><b>Практики</b><span>Спокойные занятия на минуту</span></a>
+      ${primaryTiles
+        .map((t) => `<a class="tile" href="#/${t.path}"><b>${escapeHtml(t.title)}</b><span>${escapeHtml(t.desc)}</span></a>`)
+        .join("")}
     </div>
     ${planBlock}
     <details class="home-more">
@@ -42,6 +57,7 @@ export function homeView(root) {
         <a href="#/facts" data-simple-hide>Факты</a>
         <a href="#/glossary" data-simple-hide>Словарь</a>
         <a href="#/library" data-simple-hide>Библиотека</a>
+        <a href="#/card">Для близкого</a>
         <a href="#/help">Помощь и границы</a>
         <a href="#/settings">Настройки</a>
       </div>

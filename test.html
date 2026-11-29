@@ -46,6 +46,7 @@ import { glossaryView } from "./js/views/glossary.js";
 import { libraryView } from "./js/views/library.js";
 import { helpView } from "./js/views/help.js";
 import { crisisView } from "./js/views/crisis.js";
+import { cardView } from "./js/views/card.js";
 import { settingsView } from "./js/views/settings.js";
 
 let openOverloadCalls = 0;
@@ -135,11 +136,11 @@ test("Факты: 7 карточек", () => byName(factsView, [], "Факты",
 test("Словарь: 10 терминов", () => byName(glossaryView, [], "Словарь", ".card", 10));
 test("Данные: у каждого термина есть пояснение", () =>
   glossary.every((g) => g.def.length > 30 && g.why.length > 10) || "у термина нет пояснения");
-test("Библиотека: 5 разделов и 15 ссылок", () => {
+test("Библиотека: 6 разделов и 17 ссылок", () => {
   const el = render(libraryView);
   const secs = el.querySelectorAll(".sec-h").length;
   const links = el.querySelectorAll('a[target="_blank"]').length;
-  return (secs === 5 && links === 15) || `разделов=${secs}, ссылок=${links}`;
+  return (secs === 6 && links === 17) || `разделов=${secs}, ссылок=${links}`;
 });
 test("Помощь: границы и номер", () => {
   const el = render(helpView);
@@ -150,6 +151,13 @@ test("Кризис: 112 и границы", () => {
   const el = render(crisisView);
   const text = el.textContent;
   return (text.includes("112") && text.includes("не психологическая консультация")) || "нет 112 или границ";
+});
+test("Карточка для близкого: поля и предпросмотр", () => {
+  const el = render(cardView);
+  return (
+    (!!el.querySelector("#cardHelps") && !!el.querySelector("#cardPreview") && !!el.querySelector("#cardCopy")) ||
+    "нет карточки"
+  );
 });
 test("Настройки: поля и данные", () => {
   const el = render(settingsView);

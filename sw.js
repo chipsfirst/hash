@@ -1,6 +1,6 @@
 /* Офлайн-режим: приложение целиком статическое, поэтому кэшируем оболочку.
    Стратегия — cache-first для своих файлов, сеть только при промахе. */
-const VERSION = "tiho-v10";
+const VERSION = "tiho-v11";
 const SHELL = [
   "./",
   "./index.html",
@@ -21,6 +21,7 @@ const SHELL = [
   "./js/content/state.js",
   "./js/content/library.js",
   "./js/content/phrases.js",
+  "./js/content/home.js",
   "./js/views/home.js",
   "./js/views/scenarios.js",
   "./js/views/tips.js",
@@ -34,6 +35,7 @@ const SHELL = [
   "./js/views/library.js",
   "./js/views/help.js",
   "./js/views/crisis.js",
+  "./js/views/card.js",
   "./js/views/settings.js"
 ];
 

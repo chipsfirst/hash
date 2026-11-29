@@ -18,6 +18,7 @@ import { glossaryView } from "./views/glossary.js";
 import { libraryView } from "./views/library.js";
 import { helpView } from "./views/help.js";
 import { crisisView } from "./views/crisis.js";
+import { cardView } from "./views/card.js";
 import { settingsView } from "./views/settings.js";
 
 /* ---------- установка приложения ---------- */
@@ -82,6 +83,7 @@ router.register("glossary", glossaryView);
 router.register("library", libraryView);
 router.register("help", helpView);
 router.register("crisis", crisisView);
+router.register("card", cardView);
 router.register("settings", settingsView);
 
 /* ---------- кнопки «назад» и перегруза ---------- */

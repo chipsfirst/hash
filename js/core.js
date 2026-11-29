@@ -1,6 +1,13 @@
 import { storage } from "./storage.js";
 
-const DEFAULTS = { theme: "light", contrast: "normal", fs: 16.5, lastTimer: 25, simple: false };
+const DEFAULTS = {
+  theme: "light",
+  contrast: "normal",
+  fs: 16.5,
+  lastTimer: 25,
+  simple: false,
+  homeTiles: ["scenarios", "phrases", "tips", "practices"]
+};
 
 export const settings = {
   data: { ...DEFAULTS, ...storage.get("settings", {}) },

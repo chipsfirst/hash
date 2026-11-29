@@ -1,5 +1,6 @@
 import { pageHeader, escapeHtml, crisis, settings, notice, safeLink } from "../core.js";
 import { storage } from "../storage.js";
+import { homeTools, pickHomeTiles } from "../content/home.js";
 
 const PREFIX = "tiho:";
 
@@ -47,6 +48,9 @@ function validateBackup(data) {
       if (v.theme != null && !["light", "calm", "dark"].includes(v.theme)) throw new Error("тема");
       if (v.contrast != null && !["normal", "high"].includes(v.contrast)) throw new Error("контраст");
       if (v.simple != null && typeof v.simple !== "boolean") throw new Error("простой режим");
+      if (v.homeTiles != null && (!Array.isArray(v.homeTiles) || v.homeTiles.some((x) => typeof x !== "string"))) {
+        throw new Error("плитки главной");
+      }
     } else if (k === "tiho:crisis") {
       if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("номер помощи");
       if (v.n != null && typeof v.n !== "string") throw new Error("номер помощи");
@@ -63,6 +67,7 @@ function validateBackup(data) {
 export function settingsView(root) {
   const d = settings.data;
   const c = crisis.get();
+  const homeTiles = pickHomeTiles(d.homeTiles);
 
   root.innerHTML = `
     ${pageHeader("Настройки", "Сохраняются только в этом браузере.")}
@@ -107,6 +112,27 @@ export function settingsView(root) {
         </div>
       </div>
       <p class="note" style="margin:8px 0 0">Скрывает «Тревожность», «СДВГ», «Факты», «Словарь» и «Библиотеку» — остаются основные инструменты.</p>
+    </div>
+
+    <h2 class="sec-h">Главная</h2>
+    <div class="card">
+      <p class="note" style="margin:0 0 10px">Четыре плитки, которые видны сразу. Остальное — в «Все инструменты».</p>
+      <div class="home-tile-grid">
+        ${[0, 1, 2, 3]
+          .map(
+            (i) => `
+          <label class="field col">
+            <span>Плитка ${i + 1}</span>
+            <select data-home-slot="${i}">
+              ${homeTools
+                .map((t) => `<option value="${t.path}"${homeTiles[i] === t.path ? " selected" : ""}>${escapeHtml(t.title)}</option>`)
+                .join("")}
+            </select>
+          </label>`
+          )
+          .join("")}
+      </div>
+      <p class="note" id="homeTilesState">Порядок можно менять.</p>
     </div>
 
     <h2 class="sec-h">Приложение</h2>
@@ -190,6 +216,20 @@ export function settingsView(root) {
   bindSeg("theme", "theme");
   bindSeg("contrast", "contrast");
   bindSeg("simple", "simple", (v) => v === "true");
+
+  const homeSlots = [...root.querySelectorAll("[data-home-slot]")];
+  const homeTilesState = root.querySelector("#homeTilesState");
+  homeSlots.forEach((slot) =>
+    slot.addEventListener("change", () => {
+      const raw = homeSlots.map((s) => s.value);
+      const next = pickHomeTiles(raw);
+      settings.save({ homeTiles: next });
+      homeSlots.forEach((s, i) => (s.value = next[i]));
+      homeTilesState.textContent = next.some((p, i) => p !== raw[i])
+        ? "Повторы заменены — сохранены четыре разные плитки."
+        : "Сохранено.";
+    })
+  );
 
   root.querySelector("[data-open-overload]").onclick = () => window.__tiho.openOverload();
 
