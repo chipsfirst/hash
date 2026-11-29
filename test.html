@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка — Тихо</title>
+<style>
+  body{margin:0;padding:28px;font:16px/1.5 -apple-system,"Segoe UI",Arial,sans-serif;background:#F4F7F2;color:#173B34}
+  h1{font-size:24px;margin:0 0 6px}
+  p.sub{color:#5E6D68;margin:0 0 18px;font-size:14px}
+  table{border-collapse:collapse;width:100%;max-width:900px;background:#fff;font-size:14.5px}
+  th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #DDE7E5;vertical-align:top}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#5E6D68}
+  .ok{color:#1B6B4A;font-weight:700}
+  .fail{color:#B3261E;font-weight:700}
+  .sum{font-weight:700;margin:16px 0 0}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Проверка интерфейса</h1>
+<p class="sub">Открывается через локальный сервер: <code>python3 -m http.server 8000</code>. Проверяет, что каждый экран рисуется и данные целы. Не заменяет ручную проверку доступности.</p>
+<main id="out">Запуск…</main>
+
+<script type="module">
+import { storage } from "./js/storage.js";
+import { settings, crisis, escapeHtml } from "./js/core.js";
+import { ui } from "./js/strings.js";
+import { search } from "./js/search.js";
+import { scenarios } from "./js/content/scenarios.js";
+import { tips } from "./js/content/tips.js";
+import { phraseGroups } from "./js/content/phrases.js";
+import { glossary } from "./js/content/glossary.js";
+
+import { homeView } from "./js/views/home.js";
+import { scenariosView, scenarioView } from "./js/views/scenarios.js";
+import { tipsView } from "./js/views/tips.js";
+import { anxietyView, adhdView } from "./js/views/conditions.js";
+import { phrasesView } from "./js/views/phrases.js";
+import { journalView } from "./js/views/journal.js";
+import { stateView } from "./js/views/state.js";
+import { practicesView } from "./js/views/practices.js";
+import { focusView } from "./js/views/focus.js";
+import { factsView } from "./js/views/facts.js";
+import { glossaryView } from "./js/views/glossary.js";
+import { libraryView } from "./js/views/library.js";
+import { helpView } from "./js/views/help.js";
+import { settingsView } from "./js/views/settings.js";
+
+let openOverloadCalls = 0;
+window.__tiho = {
+  storage,
+  settings,
+  crisis,
+  escapeHtml,
+  notice: () => {},
+  openOverload: () => openOverloadCalls++,
+  canInstall: () => false,
+  install: async () => false
+};
+
+const results = [];
+const host = document.createElement("div");
+document.body.append(host);
+host.style.display = "none";
+
+function test(name, fn) {
+  try {
+    const value = fn();
+    results.push({ name, ok: value === true, info: value === true ? "" : String(value) });
+  } catch (err) {
+    results.push({ name, ok: false, info: err.message });
+  }
+}
+
+function render(view, params = []) {
+  host.innerHTML = "";
+  view(host, params);
+  return host;
+}
+
+function byName(view, params, heading, selector, minCount) {
+  const el = render(view, params);
+  const h1 = el.querySelector("h1")?.textContent?.trim();
+  const count = selector ? el.querySelectorAll(selector).length : 0;
+  const ok = h1 === heading && count >= minCount;
+  return ok ? true : `h1=${JSON.stringify(h1)}, ${selector || "—"}=${count} (нужно ≥${minCount})`;
+}
+
+test("Дом: заголовок, перегруз, плитки", () => byName(homeView, [], "Тихо", ".tile", 10));
+test("Дом: кнопка перегруза открывает режим", () => {
+  const el = render(homeView);
+  el.querySelector("[data-open-overload]").click();
+  return openOverloadCalls === 1 || "обработчик не сработал";
+});
+test("Сценарии: список из 5 карточек", () => byName(scenariosView, [], "Сценарии", ".card", 5));
+test("Сценарий «врач»: шаги и блок «после»", () => {
+  const el = render(scenarioView, ["doctor"]);
+  const steps = el.querySelectorAll(".steps li").length;
+  const after = el.querySelectorAll(".prep.after li").length;
+  return (steps === 5 && after === 2) || `шагов=${steps}, после=${after}`;
+});
+test("Советы: 15 карточек и фильтры", () => byName(tipsView, [], "Советы", ".card", 15));
+test("Тревожность: 5 карточек", () => byName(anxietyView, [], "Тревожность", ".card", 5));
+test("СДВГ: 6 карточек", () => byName(adhdView, [], "СДВГ", ".card", 6));
+test("Фразы: 8 групп, 28 фраз", () => {
+  const el = render(phrasesView);
+  const groups = el.querySelectorAll(".sec-h").length;
+  const rows = el.querySelectorAll(".phrase-row").length;
+  return (groups === 8 && rows === 28) || `групп=${groups}, фраз=${rows}`;
+});
+test("Записи: экран рисуется", () => {
+  const el = render(journalView);
+  return (el.querySelector("h1")?.textContent === "Мои записи" && !!el.querySelector("#jText")) || "нет формы";
+});
+test("Состояние: пять вариантов отметки", () => byName(stateView, [], "Состояние", ".state-choice", 5));
+test("Практики: три карточки", () => byName(practicesView, [], "Практики", ".card", 3));
+test("Таймер: 25 минут по умолчанию", () => {
+  const el = render(focusView);
+  const clock = el.querySelector("#clock")?.textContent;
+  return clock === "25:00" || `часы=${clock}`;
+});
+test("Таймер: 10 минут из ссылки", () => {
+  const el = render(focusView, ["10"]);
+  const clock = el.querySelector("#clock")?.textContent;
+  return clock === "10:00" || `часы=${clock}`;
+});
+test("Факты: 7 карточек", () => byName(factsView, [], "Факты", ".card", 7));
+test("Словарь: 10 терминов", () => byName(glossaryView, [], "Словарь", ".card", 10));
+test("Данные: у каждого термина есть пояснение", () =>
+  glossary.every((g) => g.def.length > 30 && g.why.length > 10) || "у термина нет пояснения");
+test("Библиотека: 5 разделов и 15 ссылок", () => {
+  const el = render(libraryView);
+  const secs = el.querySelectorAll(".sec-h").length;
+  const links = el.querySelectorAll('a[target="_blank"]').length;
+  return (secs === 5 && links === 15) || `разделов=${secs}, ссылок=${links}`;
+});
+test("Помощь: границы и номер", () => {
+  const el = render(helpView);
+  const hasBoundary = el.textContent.toLowerCase().includes("не ставит диагноз");
+  return (!!el.querySelector(".notset") && hasBoundary) || "нет плашки о номере или границы";
+});
+test("Настройки: поля и данные", () => {
+  const el = render(settingsView);
+  return (!!el.querySelector("#cNum") && !!el.querySelector("#importFile") && !!el.querySelector("#exportData")) || "нет полей";
+});
+test("Поиск: находит тревогу", () => search("тревог").length > 0 || "0 результатов");
+test("Поиск: мусор не находит", () => search("яяяяяя").length === 0 || "нашёл лишнее");
+test("Данные: у каждого сценария есть «после»", () =>
+  scenarios.every((s) => Array.isArray(s.after) && s.after.length > 0) || "у сценария нет блока «после»");
+test("Данные: у каждого совета есть «когда не подходит»", () =>
+  tips.every((t) => typeof t.c === "string" && t.c.length > 10) || "у совета нет оговорки");
+test("Данные: фразы не пустые", () =>
+  phraseGroups.every((g) => g.items.length > 0 && g.items.every((p) => p.trim().length > 3)) || "пустая фраза");
+test("Навигация: 15 разделов в словаре", () => ui.nav.length === 15 || `разделов=${ui.nav.length}`);
+
+const passed = results.filter((r) => r.ok).length;
+const failed = results.length - passed;
+
+document.querySelector("#out").innerHTML = `
+  <table>
+    <thead><tr><th>Проверка</th><th>Итог</th><th>Подробности</th></tr></thead>
+    <tbody>
+      ${results
+        .map(
+          (r) => `<tr>
+            <td>${r.name}</td>
+            <td class="${r.ok ? "ok" : "fail"}">${r.ok ? "ок" : "ошибка"}</td>
+            <td>${r.info}</td>
+          </tr>`
+        )
+        .join("")}
+    </tbody>
+  </table>
+  <p class="sum">Пройдено ${passed} из ${results.length}${failed ? `, ошибок: ${failed}` : ", ошибок нет"}.</p>
+  <p class="sub" style="margin-top:10px"><a href="./index.html">← вернуться в приложение</a></p>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "name": "Тихо — компаньон",
+  "short_name": "Тихо",
+  "description": "Спокойный помощник: сценарии, фразы, таймеры и короткие советы. Не заменяет психотерапию.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F7F2",
+  "theme_color": "#173B34",
+  "lang": "ru",
+  "categories": ["health", "lifestyle", "productivity"],
+
+  "shortcuts": [
+    {
+      "name": "Сейчас перегруз",
+      "short_name": "Перегруз",
+      "url": "./index.html#/home/overload",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Фразы",
+      "short_name": "Фразы",
+      "url": "./index.html#/phrases",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Таймер",
+      "short_name": "Таймер",
+      "url": "./index.html#/focus",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

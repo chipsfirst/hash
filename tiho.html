@@ -1,0 +1,2856 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Тихо — компаньон</title>
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+:root{
+  --bg:#F4F7F2; --panel:#FFFFFF; --card:#FFFFFF; --ink:#173B34; --muted:#5E6D68;
+  --accent:#96680F; --line:#DDE7E5; --alarm:#B3261E; --shadow:0 1px 2px rgba(23,59,52,.06);
+  --fs:16.5px; --radius:12px; --side:272px;
+}
+html[data-theme="dark"]{
+  --bg:#111815; --panel:#161F1B; --card:#1A2420; --ink:#EDF3EF; --muted:#93A39C;
+  --accent:#D9B26A; --line:#2A3631; --alarm:#F2B8B5; --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+html[data-theme="calm"]{
+  --bg:#F2EEE6; --panel:#FBF8F2; --card:#FBF8F2; --ink:#33302A; --muted:#6E675B;
+  --accent:#7A5E3A; --line:#E2D9C9; --alarm:#9A6700;
+}
+html[data-contrast="high"]{
+  --line:#8B9A93; --muted:#3F4A45; --ink:#0B1F1A; --bg:#FFFFFF; --card:#FFFFFF; --panel:#FFFFFF;
+}
+html[data-theme="dark"][data-contrast="high"]{
+  --line:#5E726A; --muted:#C4D0CA; --ink:#FFFFFF; --bg:#000000; --card:#0B0F0D; --panel:#0B0F0D;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","Noto Sans","DejaVu Sans",Arial,sans-serif;
+  font-size:var(--fs); line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:"SF Mono",ui-monospace,Consolas,"DejaVu Sans Mono",monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent); text-underline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,h4{margin:0}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;background:var(--card);padding:10px 14px;border-radius:8px;z-index:100}
+
+/* ---------- каркас: боковая панель на десктопе ---------- */
+.shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.side{
+  position:sticky;top:0;height:100vh;background:var(--panel);
+  border-right:1px solid var(--line);display:flex;flex-direction:column;
+  padding:20px 14px 16px;gap:6px;z-index:30;
+}
+.brand{padding:4px 10px 14px}
+.brand-t{display:block;font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.brand-s{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1;margin:0 -6px;padding:0 6px}
+.nav-i{
+  display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
+  padding:9px 10px;border-radius:8px;font-size:15px;line-height:1.25;min-height:40px
+}
+.nav-i:hover{background:rgba(150,104,15,.08)}
+.nav-d{width:6px;height:6px;border-radius:50%;background:var(--line);flex:none}
+.nav-i.active{background:rgba(150,104,15,.12);font-weight:600}
+.nav-i.active .nav-d{background:var(--accent)}
+
+.overload-btn{
+  display:flex;flex-direction:column;gap:1px;align-items:flex-start;
+  border:none;border-radius:10px;background:var(--ink);color:var(--bg);
+  padding:14px 16px;min-height:60px;text-align:left;margin-top:10px;
+}
+html[data-theme="dark"] .overload-btn{background:var(--accent);color:#111815}
+.overload-btn .ov-t{font-size:16px;font-weight:700;line-height:1.2}
+.overload-btn .ov-s{font-size:12.5px;opacity:.8}
+.overload-btn:hover{opacity:.94}
+.overload-btn.small{display:none}
+
+.main-col{display:flex;flex-direction:column;min-width:0}
+.topbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+  padding:10px 28px;background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid transparent;
+}
+.topbar.stuck{border-bottom-color:var(--line)}
+.crumb{font-size:14px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{
+  width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+  display:grid;place-items:center;font-size:16px
+}
+.menu-btn{display:none;width:40px;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:10px 9px;flex-direction:column;justify-content:space-between}
+.menu-btn span{display:block;height:2px;background:var(--ink);border-radius:2px}
+
+.view{padding:8px 28px 48px;max-width:1180px;width:100%}
+.view:focus{outline:none}
+
+/* ---------- типографика экранов ---------- */
+.page-h{margin:14px 0 4px}
+.page-h h1{font-size:clamp(26px,2.4vw,34px);letter-spacing:-.02em;line-height:1.15;font-weight:700}
+.page-sub{color:var(--muted);font-size:16px;margin:8px 0 22px;max-width:64ch}
+.sec-h{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:26px 0 10px}
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--muted);padding:6px 0;font-size:14.5px}
+.back:hover{color:var(--ink)}
+
+/* ---------- карточки/сетки ---------- */
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.card h2{font-size:16.5px;font-weight:650;line-height:1.35;margin-bottom:6px}
+.card h3{font-size:15px;font-weight:650;margin-bottom:6px}
+.card p{margin:0 0 8px;font-size:15px}
+.card p:last-child{margin-bottom:0}
+.card .caveat{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:13.5px}
+.tile{
+  display:flex;flex-direction:column;gap:4px;text-align:left;text-decoration:none;color:var(--ink);
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;min-height:92px;box-shadow:var(--shadow)
+}
+.tile:hover{border-color:var(--accent)}
+.tile b{font-size:16px;font-weight:650;line-height:1.3}
+.tile span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.hero{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  background:var(--ink);color:var(--bg);border:none;border-radius:var(--radius);
+  padding:22px 24px;width:100%;text-align:left
+}
+html[data-theme="dark"] .hero{background:var(--accent);color:#111815}
+.hero b{display:block;font-size:22px;letter-spacing:-.01em;line-height:1.2}
+.hero span{display:block;font-size:14px;opacity:.82;margin-top:4px}
+.hero .hero-go{font-size:14px;opacity:.9;white-space:nowrap}
+
+/* ---------- чек/списочные ---------- */
+.ul{list-style:none;margin:0;padding:0}
+.ul li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.ul li:last-child{border-bottom:none}
+.ul .num{color:var(--accent);font-weight:700;font-size:14px;padding-top:2px}
+.note{margin-top:5px;color:var(--muted);font-size:13.5px}
+
+/* ---------- кнопки и поля ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--line);background:var(--card);border-radius:10px;
+  padding:11px 16px;min-height:44px;font-size:15px;font-weight:500;text-decoration:none
+}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-theme="dark"] .btn.primary{color:#111815}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink)}
+.btn.big{min-height:56px;font-size:16.5px;width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row.tight{margin-top:8px}
+.link-btn{background:none;border:none;padding:0;color:var(--accent);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+input[type=text],input[type=tel],textarea{
+  width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;
+  background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.45
+}
+textarea{resize:vertical;min-height:74px}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+label{font-size:14.5px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:none}
+.field.col{display:block}
+.field .hint{color:var(--muted);font-size:13px;margin:6px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
+.seg button{background:transparent;border:none;padding:9px 13px;font-size:13.5px;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111815}
+.notset{border:1px dashed var(--alarm);color:var(--alarm);padding:12px 14px;border-radius:9px;font-size:14px;margin-top:10px}
+.ok{border:1px solid var(--accent);color:var(--accent);padding:12px 14px;border-radius:9px;font-size:14px;margin-top:10px}
+.warn{border-left:3px solid var(--alarm);padding:12px 14px;background:var(--card);border-radius:0 9px 9px 0;font-size:14px}
+
+/* ---------- сценарии ---------- */
+.prep{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px}
+.prep-h,.after-h{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;font-weight:700}
+.after-h{color:var(--ink);text-transform:none;letter-spacing:0;font-size:15px;font-weight:650}
+.steps{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-bottom:8px;display:grid;grid-template-columns:28px 1fr;gap:10px}
+.steps li::before{content:counter(s);color:var(--accent);font-weight:700;font-size:15px;line-height:1.55;text-align:center}
+.steps p{margin:0;font-size:15.5px}
+.exitbox{background:var(--card);border-left:3px solid var(--accent);padding:13px 16px;margin-top:16px;border-radius:0 9px 9px 0;font-size:14.5px}
+
+/* ---------- таймеры ---------- */
+.timer-shell{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:1040px){.timer-shell{grid-template-columns:1fr}}
+.timer-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-align:center}
+.timer-big{font-size:clamp(44px,7vw,72px);font-weight:600;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.timer-cap{color:var(--muted);font-size:14px;margin-top:6px;min-height:20px}
+.ring{--p:0;width:76px;height:76px;border-radius:50%;margin:18px auto 0;position:relative;
+  background:conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0)}
+.ring::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--card)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;min-height:38px}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+/* ---------- дыхание ---------- */
+.breath-wrap{display:flex;flex-direction:column;align-items:center;padding:10px 0}
+.breath{width:170px;height:170px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;
+  font-size:15px;color:var(--muted);transform:scale(.72);opacity:.6;transition:transform 1.6s ease-in-out,opacity 1.6s ease-in-out}
+.breath.in{transform:scale(1.05);opacity:1}
+@media (prefers-reduced-motion:reduce){.breath{transition:none}}
+
+/* ---------- игра ---------- */
+.sortgame{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:12px 0}
+@media (max-width:640px){.sortgame{grid-template-columns:repeat(5,1fr)}}
+.swatch{aspect-ratio:1;border:1px solid rgba(0,0,0,.1);border-radius:7px;padding:0;min-height:36px}
+.swatch.sel{outline:3px solid var(--ink);outline-offset:2px}
+
+/* ---------- журнал ---------- */
+.j-item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.j-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.j-body{white-space:pre-wrap;font-size:15px}
+.j-empty{color:var(--muted);font-size:15px}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+
+/* ---------- библиотека ---------- */
+.link-item{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:baseline;
+  padding:13px 0;border-bottom:1px solid var(--line)}
+.link-item:last-child{border-bottom:none}
+.link-item .t{font-weight:600;font-size:15.5px;line-height:1.35}
+.link-item .d{color:var(--muted);font-size:13.5px;grid-column:1/2;line-height:1.45}
+.link-item .d a{word-break:break-word}
+.link-item .kind{white-space:nowrap;font-size:12px;color:var(--muted)}
+
+/* ---------- перегруз ---------- */
+.overload{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;padding:24px;--fs:16px}
+.overload[hidden]{display:none}
+.ov-inner{width:100%;max-width:420px;text-align:center}
+.overload .lead{font-size:21px;line-height:1.35;font-weight:650;margin:0 0 26px}
+.overload .step-num{color:var(--muted);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
+.overload .action{font-size:19px;line-height:1.45;margin:0 0 28px;min-height:56px}
+.ov-btns{display:flex;flex-direction:column;gap:10px}
+.ov-btns .btn.big{min-height:64px}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:20px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.overload .out{margin-top:26px}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25}
+.scrim[hidden]{display:none}
+
+.foot{padding:18px 28px 28px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);margin-top:auto}
+.foot p{margin:0 0 6px;max-width:80ch}
+
+/* ---------- адаптив ---------- */
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;inset:0 auto 0 0;width:290px;transform:translateX(-102%);transition:transform .22s ease;box-shadow:0 0 40px rgba(0,0,0,.2)}
+  .side.open{transform:none}
+  .menu-btn{display:flex}
+  .topbar{padding:10px 16px}
+  .view{padding:4px 16px 120px}
+  .overload-btn.small{display:inline-flex;flex-direction:row;align-items:center;padding:9px 14px;min-height:40px}
+  .overload-btn.small .ov-t{font-size:14px}
+  .foot{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){.side{transition:none}}
+@media print{.side,.topbar,.overload,.foot .foot-meta{display:none}.shell{grid-template-columns:1fr}.view{padding:0}}
+
+/* ---------- служебное ---------- */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- уведомление ---------- */
+.notice{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;
+  background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:0 9px 9px 0;padding:11px 14px;font-size:14px;margin:0 0 14px}
+.notice.alarm{border-left-color:var(--alarm);color:var(--alarm)}
+.notice button{background:none;border:none;color:var(--muted);font-size:18px;line-height:1;padding:2px 4px}
+.notice button:hover{color:var(--ink)}
+
+/* ---------- поиск ---------- */
+.modal{position:fixed;inset:0;z-index:90;background:rgba(10,20,16,.45);
+  display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+.modal[hidden]{display:none}
+.modal-box{width:100%;max-width:620px;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.25);padding:14px;max-height:76vh;display:flex;flex-direction:column}
+.modal-box input{font-size:16px;padding:12px 14px;border-radius:10px}
+.s-list{overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:2px}
+.s-item{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);
+  padding:10px 12px;border-radius:9px;border:1px solid transparent}
+.s-item:hover,.s-item.active{background:rgba(150,104,15,.08);border-color:var(--line)}
+.s-sec{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.s-title{font-weight:600;font-size:15px;line-height:1.3}
+.s-text{font-size:13px;color:var(--muted);line-height:1.4}
+.modal-foot{margin:10px 2px 0;color:var(--muted);font-size:12px}
+kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:11px;border:1px solid var(--line);
+  border-bottom-width:2px;border-radius:4px;padding:1px 4px;background:var(--bg)}
+
+/* ---------- журнал ---------- */
+.j-tools{display:flex;align-items:center;gap:12px;margin-top:16px}
+.j-tools input{max-width:340px}
+.j-tools .note{margin:0;white-space:nowrap}
+
+/* ---------- фразы ---------- */
+.phrase-card{padding:6px 18px}
+.phrase-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 0;border-bottom:1px solid var(--line)}
+.phrase-row:last-child{border-bottom:none}
+.phrase-t{font-size:16px;line-height:1.4}
+.phrase-copy{white-space:nowrap;font-size:13.5px;min-height:38px;padding:7px 12px}
+
+/* ---------- «после» в сценарии ---------- */
+.prep.after{border-left:3px solid var(--accent)}
+
+/* ---------- печать ---------- */
+@media print{
+  .modal,.notice,.j-tools,.phrase-copy,.menu-btn,.icon-btn{display:none!important}
+}
+
+/* ---------- личный план в перегрузе ---------- */
+.ov-plan-h{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.ov-plan{list-style:none;margin:0;padding:0;text-align:left;display:inline-block;max-width:100%}
+.ov-plan li{padding:7px 0;font-size:17px;line-height:1.4;border-bottom:1px solid var(--line)}
+.ov-plan li:last-child{border-bottom:none}
+
+/* ---------- озвучивание ---------- */
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.card-head h2{margin-bottom:0}
+.speak-btn{border:1px solid var(--line);background:none;border-radius:8px;padding:5px 10px;font-size:12.5px;color:var(--muted);white-space:nowrap;min-height:32px}
+.speak-btn:hover{color:var(--ink);border-color:var(--accent)}
+
+/* ---------- отметка состояния ---------- */
+.state-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}
+.state-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:58px}
+.state-choice:hover{border-color:var(--accent)}
+.state-choice[aria-pressed="true"]{border-color:var(--accent);background:rgba(150,104,15,.1)}
+.state-choice b{font-size:15px}
+.state-choice span{font-size:12.5px;color:var(--muted);line-height:1.35}
+
+/* ---------- предложение плана при первом запуске ---------- */
+.intro-box{padding:20px 20px 16px}
+.intro-box h2{font-size:21px;line-height:1.3;letter-spacing:-.01em;margin:0 0 8px}
+.intro-sub{color:var(--muted);font-size:14.5px;margin:0 0 12px}
+#introPlan{min-height:104px}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+
+<div class="shell">
+  <aside class="side" id="side">
+    <div class="brand">
+      <span class="brand-t">Тихо</span>
+      <span class="brand-s">компаньон</span>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="Разделы"></nav>
+
+    <button class="overload-btn" id="overloadBtn" type="button">
+      <span class="ov-t">Сейчас перегруз</span>
+      <span class="ov-s">Одно действие</span>
+    </button>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Разделы" aria-expanded="false" aria-controls="side">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="crumb" id="crumb">Домой</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="searchBtn" type="button" aria-label="Поиск">⌕</button>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить тему">◐</button>
+        <button class="overload-btn small" id="overloadBtn2" type="button"><span class="ov-t">Сейчас перегруз</span></button>
+      </div>
+    </header>
+
+    <main id="main" class="view" tabindex="-1"></main>
+
+    <footer class="foot">
+      <p id="footNote"></p>
+      <p class="foot-meta"><span id="storageNote"></span></p>
+    </footer>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="modal" id="search" hidden role="dialog" aria-modal="true" aria-labelledby="searchLabel">
+  <div class="modal-box">
+    <h2 id="searchLabel" class="sr-only">Поиск</h2>
+    <input type="text" id="searchInput" placeholder="Поиск по советам, сценариям, фразам" autocomplete="off" aria-label="Поиск">
+    <div id="searchResults" class="s-list"></div>
+    <p class="modal-foot"><kbd>Esc</kbd> — закрыть · <kbd>Enter</kbd> — открыть первое</p>
+  </div>
+</div>
+
+<div class="modal" id="planIntro" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="modal-box intro-box">
+    <h2 id="introTitle">Что помогает вам, когда становится слишком много?</h2>
+    <p class="intro-sub">Эти строки появятся последним шагом в режиме перегруза. Можно пропустить и заполнить позже в настройках.</p>
+    <label for="introPlan" class="sr-only">План на перегруз</label>
+    <textarea id="introPlan" rows="4" maxlength="500" placeholder="наушники в сумке&#10;выйти на улицу на пять минут"></textarea>
+    <div class="row">
+      <button class="btn primary" id="introSave" type="button">Сохранить план</button>
+      <button class="btn ghost" id="introSkip" type="button">Пропустить</button>
+    </div>
+    <p class="note" id="introState"></p>
+  </div>
+</div>
+
+<div class="overload" id="overload" role="dialog" aria-modal="true" aria-labelledby="ovLead" hidden>
+  <div class="ov-inner">
+    <p class="lead" id="ovLead">Сейчас слишком много.<br>Давайте по одному действию.</p>
+    <p class="step-num" id="ovStepNum">шаг 1 из 3</p>
+    <p class="action" id="ovAction"></p>
+    <div class="ov-btns">
+      <button class="btn big primary" id="ovDone" type="button">Сделал</button>
+      <button class="btn big ghost" id="ovSkip" type="button">Пропустить шаг</button>
+    </div>
+    <div class="dots" id="ovDots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <button class="btn ghost out" id="ovExit" type="button">Закрыть — на главную</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ===== js/storage.js ===== */
+const NS = "tiho:";
+const storage = {
+  available() {
+    try {
+      localStorage.setItem(NS + "__t", "1");
+      localStorage.removeItem(NS + "__t");
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  get(key, fallback) {
+    try {
+      const raw = localStorage.getItem(NS + key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(NS + key, JSON.stringify(value));
+      return true;
+    } catch {
+      window.dispatchEvent(new CustomEvent("storage-full"));
+      return false;
+    }
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem(NS + key);
+    } catch {
+      /* noop */
+    }
+  }
+};
+
+
+/* ===== js/core.js ===== */
+
+const DEFAULTS = { theme: "light", contrast: "normal", fs: 16.5, lastTimer: 25 };
+const settings = {
+  data: { ...DEFAULTS, ...storage.get("settings", {}) },
+
+  save(patch = {}) {
+    Object.assign(this.data, patch);
+    storage.set("settings", this.data);
+    this.apply();
+  },
+
+  apply() {
+    const d = this.data;
+    const root = document.documentElement;
+    root.dataset.theme = d.theme;
+    root.dataset.contrast = d.contrast;
+    root.style.setProperty("--fs", d.fs + "px");
+  }
+};
+const crisis = {
+  get() {
+    return storage.get("crisis", { n: "", l: "" });
+  },
+  set(n, l) {
+    storage.set("crisis", { n: n.trim(), l: l.trim() });
+  },
+  tel() {
+    const n = this.get().n;
+    if (!n) return "";
+    return "tel:" + n.replace(/[^\d+]/g, "");
+  }
+};
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function fmtDate(ts) {
+  return new Date(ts).toLocaleString("ru-RU", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+function fmtClock(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+
+const LABELS = {
+  home: "На главную",
+  scenarios: "Все сценарии",
+  tips: "Советы",
+  anxiety: "Тревожность",
+  adhd: "СДВГ",
+  library: "Библиотека",
+  phrases: "Фразы"
+};
+function pageHeader(title, sub, back) {
+  const backHtml = back
+    ? `<button class="back" type="button" data-back="${escapeHtml(back)}">← ${escapeHtml(LABELS[back] || "Назад")}</button>`
+    : "";
+  return (
+    `<div class="page-h">${backHtml}<h1>${escapeHtml(title)}</h1></div>` +
+    (sub ? `<p class="page-sub">${sub}</p>` : "")
+  );
+}
+function notice(text, tone = "warn") {
+  const el = document.createElement("div");
+  el.className = "notice" + (tone === "alarm" ? " alarm" : "");
+  el.setAttribute("role", "status");
+  el.innerHTML = `<span>${escapeHtml(text)}</span><button type="button" aria-label="Закрыть">×</button>`;
+  el.querySelector("button").addEventListener("click", () => el.remove());
+  const anchor = document.querySelector("#main");
+  if (anchor) anchor.prepend(el);
+  setTimeout(() => el.remove(), 9000);
+  return el;
+}
+
+/* ---------- голосовое чтение ---------- */
+let speakingBtn = null;
+function canSpeak() {
+  return typeof window !== "undefined" && "speechSynthesis" in window;
+}
+function stopSpeaking() {
+  if (!canSpeak()) return;
+  try {
+    window.speechSynthesis.cancel();
+  } catch {
+    /* noop */
+  }
+  if (speakingBtn) {
+    speakingBtn.textContent = speakingBtn.dataset.label || "Слушать";
+    speakingBtn = null;
+  }
+}
+function speak(text, btn) {
+  if (!canSpeak()) return false;
+  const synth = window.speechSynthesis;
+  const same = btn && speakingBtn === btn && (synth.speaking || synth.pending);
+  stopSpeaking();
+  if (same) return true;
+  if (synth.paused) synth.resume();
+
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "ru-RU";
+  utter.rate = 0.95;
+  utter.pitch = 1;
+
+  if (btn) {
+    btn.dataset.label = btn.textContent;
+    btn.textContent = "Стоп";
+    speakingBtn = btn;
+  }
+
+  const reset = () => {
+    if (speakingBtn === btn) {
+      if (btn) btn.textContent = btn.dataset.label || "Слушать";
+      speakingBtn = null;
+    }
+  };
+  utter.onend = reset;
+  utter.onerror = reset;
+
+  synth.speak(utter);
+  return true;
+}
+
+/* ---------- фокус внутри модалки ---------- */
+function trapFocus(container) {
+  const selector =
+    'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  const onKey = (e) => {
+    if (e.key !== "Tab") return;
+    const items = [...container.querySelectorAll(selector)].filter(
+      (el) => el.getClientRects().length > 0 && !el.hasAttribute("hidden")
+    );
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  container.addEventListener("keydown", onKey);
+  return () => container.removeEventListener("keydown", onKey);
+}
+
+
+/* ===== js/strings.js ===== */
+const ui = {
+  appName: "Тихо",
+  tagline: "компаньон",
+  nav: [
+    { path: "home", label: "Домой" },
+    { path: "scenarios", label: "Сценарии" },
+    { path: "tips", label: "Советы" },
+    { path: "phrases", label: "Фразы" },
+    { path: "anxiety", label: "Тревожность" },
+    { path: "adhd", label: "СДВГ" },
+    { path: "focus", label: "Таймеры" },
+    { path: "practices", label: "Практики" },
+    { path: "journal", label: "Записи" },
+    { path: "state", label: "Состояние" },
+    { path: "facts", label: "Факты" },
+    { path: "glossary", label: "Словарь" },
+    { path: "library", label: "Библиотека" },
+    { path: "help", label: "Помощь" },
+    { path: "settings", label: "Настройки" }
+  ],
+  overload: {
+    button: "Сейчас перегруз",
+    buttonShort: "Одно действие",
+    lead: "Сейчас слишком много.<br>Давайте по одному действию.",
+    done: "Сделал",
+    skip: "Пропустить шаг",
+    exit: "Закрыть — на главную",
+    again: "Ещё раз",
+    finishedLead: "Это всё, что нужно было сделать.",
+    finishedAction: "Остальное может подождать.",
+    finishedStep: "готово",
+    step: (i, n) => `шаг ${i} из ${n}`,
+    steps: [
+      "Уберите громкость и лишний свет, если он рядом.",
+      "Сделайте один медленный выдох — длиннее, чем вдох. Один достаточно.",
+      "Назовите про себя три вещи, которые видите. По одной, не все сразу."
+    ]
+  },
+  search: {
+    placeholder: "Поиск по советам, сценариям, фразам",
+    empty: "Ничего не нашлось. Попробуйте другое слово.",
+    hint: "⌘K или Ctrl+K — открыть поиск",
+    sections: {
+      "Сценарии": "Сценарии",
+      "Советы": "Советы",
+      "Факты": "Факты",
+      "Словарь": "Словарь",
+      "Библиотека": "Библиотека",
+      "Фразы": "Фразы"
+    }
+  },
+  footer: {
+    note: "Тихо — прототип. Номер психологической помощи не подставляется автоматически: его вводите вы в настройках. Приложение не ставит диагноз, не заменяет психотерапию и не работает как кризисная линия.",
+    storageOk: "Записи, заметки и настройки хранятся только в этом браузере и никуда не отправляются.",
+    storageBad: "Хранилище браузера недоступно: записи не сохранятся. Это ограничение браузера, а не приложения.",
+    storageFull: "Хранилище браузера заполнено — новые записи не сохранятся. Удалите старые записи или скачайте копию."
+  }
+};
+
+
+/* ===== js/content/scenarios.js ===== */
+const scenarios = [
+  {
+    id: "doctor",
+    title: "Приём у врача",
+    intro: "Что примерно будет на приёме. Шаги можно читать в любом месте, необязательные — пропускать.",
+    prep: [
+      "Возьмите документы, которые обычно просят в регистратуре.",
+      "Запишите 2–3 вопроса — не держите их в голове.",
+      "Если шумно и жарко — возьмите наушники и воду."
+    ],
+    steps: [
+      { t: "Заранее выпишите 2–3 вопроса, которые важны. Можно записать в заметки, не держите в голове.", n: "Если не сформулировать — это нормально, можно прийти с одним вопросом." },
+      { t: "В регистратуре обычно просят паспорт или полис и называют кабинет. Номер кабинета можно переписать." },
+      { t: "В очереди у кабинета обычно ждут сидя. Можно закрыть глаза, надеть наушники или держать что-то в руках — это не обязательно терпеть стоя.", n: "Если очередь длинная и станет тяжело — можно выйти, вернуться позже или попросить перенести." },
+      { t: "В кабинете врач задаёт вопросы; отвечать можно коротко. Можно попросить повторить вопрос или говорить медленнее." },
+      { t: "После приёма можно не запоминать всё — запишите главное сразу, как вышли." }
+    ],
+    after: [
+      "Запишите главное сразу: через день детали стираются, а вопрос «что мне назначили» остаётся.",
+      "Если что-то осталось непонятным — напишите в регистратуру или позвоните. Это обычная практика, а не навязчивость."
+    ]
+  },
+  {
+    id: "queue",
+    title: "Ожидание в очереди",
+    intro: "Как пройти ожидание, не пытаясь казаться «нормальным».",
+    prep: [
+      "Заранее решите, сколько времени вы готовы здесь стоять.",
+      "Возьмите наушники или что-то для рук.",
+      "Решите, где будете отходить, если станет тяжело."
+    ],
+    steps: [
+      { t: "Решите заранее, сколько времени вы готовы здесь стоять. Это ваша граница, а не чужое требование.", n: "Если заранее не решать, ожидание тянется бесконечно и усталость накапливается молча." },
+      { t: "Возьмите что-то для рук и ушей: наушники, капюшон, небольшой предмет в кармане." },
+      { t: "Можно выбрать место с краю — у стены или у выхода, лицом к проходу. Так спокойнее." },
+      { t: "Если стало слишком — выйти на воздух на пару минут или уйти и прийти в другой день. Это не провал." }
+    ],
+    after: [
+      "Отметьте, что помогло: место, наушники, время суток. В следующий раз это сэкономит силы.",
+      "Если ожидание вышло слишком долгим — в следующий раз планируйте меньше и берите запас."
+    ]
+  },
+  {
+    id: "meeting",
+    title: "Рабочая встреча",
+    intro: "Что обычно происходит и где можно попросить паузу.",
+    prep: [
+      "Узнайте, кто будет и о чём пойдёт речь.",
+      "Выберите место у края стола, если можно.",
+      "Держите открытой одну фразу: «Мне нужно несколько минут»."
+    ],
+    steps: [
+      { t: "До встречи узнайте, кто будет и о чём в целом — это снижает неопределённость." },
+      { t: "Можно прийти чуть раньше и выбрать место у края стола, а не в центре." },
+      { t: "Если непонятно, о чём говорят, — можно переспросить: «Уточните, пожалуйста, что именно нужно от меня»." },
+      { t: "Если нужен перерыв — сказать: «Мне нужно несколько минут». Это допустимая фраза, не признание слабости." },
+      { t: "После встречи запишите то, что от вас ждут, и попросите подтвердить это письмом — так меньше давления держать в памяти." }
+    ],
+    after: [
+      "Отправьте короткое письмо: «Правильно понял, что от меня нужно …?» Это снимает половину неопределённости.",
+      "Если встреча была тяжёлой — не разбирайте её по минутам. Достаточно одной заметки о том, что делать дальше."
+    ]
+  },
+  {
+    id: "shop",
+    title: "Магазин и касса",
+    intro: "Короткий сценарий на случай, когда нужно быстро и без лишних решений.",
+    prep: [
+      "Составьте список заранее, с порядком по магазину.",
+      "Решите, самообслуживание или обычная касса.",
+      "Уберите лишние уведомления звука на телефоне."
+    ],
+    steps: [
+      { t: "Составьте список заранее, с порядком, в котором вы будете идти по магазину." },
+      { t: "Если шумно — касса самообслуживания обычно тише; если нет — можно надеть наушники." },
+      { t: "На вопрос кассира можно отвечать коротко: «Пакет не нужен», «Картой»." },
+      { t: "Если очередь или звуки давят — выйдите и вернитесь позже. Покупка без срока." }
+    ],
+    after: [
+      "Вычеркните список — это видимый конец задачи, а не формальность.",
+      "Если купили не то, возврат можно сделать в другой день: у покупки нет срока на размышление."
+    ]
+  },
+  {
+    id: "call",
+    title: "Телефонный звонок",
+    intro: "Когда звонка не избежать.",
+    prep: [
+      "Выпишите 2–3 фразы, которые точно понадобятся.",
+      "Выберите тихое место и время, когда не торопят.",
+      "Разрешите себе закончить разговор первым."
+    ],
+    steps: [
+      { t: "Перед звонком запишите первое предложение — например, кто вы и зачем звоните.", n: "Это снимает самую затратную часть: начало." },
+      { t: "Начните с ответа на вопрос «слушаю»: «Добрый день, я по поводу…»." },
+      { t: "Если не поняли — попросите повторить: «Повторите, пожалуйста, медленнее». Это обычная просьба." },
+      { t: "Если стало тяжело — можно сказать «мне нужно уточнить и перезвонить» и положить трубку. Это законный способ завершить." }
+    ],
+    after: [
+      "Запишите итог звонка одной строкой, пока помните.",
+      "Если разговор вышел скомканным — это не портит результат: дело сделано."
+    ]
+  }
+];
+
+
+/* ===== js/content/tips.js ===== */
+const tips = [
+  { cat: "сенсорика", q: "Слишком много звуков", a: "Сначала уберите самый громкий источник — наушники, окно, телефон на громкости. Одно действие, не весь мир.", c: "Если источник убрать нельзя, эффект будет меньше — тогда помогает уйти в другое место, а не «привыкнуть»." },
+  { cat: "общение", q: "Не знаю, уместно ли переспросить", a: "Один переспрос — «Повторите, пожалуйста» — обычно ничего не стоит и экономит больше, чем стоит.", c: "Если человек раздражён, переспрос может ничего не дать — тогда достаточно кивнуть и уточнить позже в письме." },
+  { cat: "общение", q: "Разговор идёт слишком быстро", a: "Можно сказать: «Подождите, я запишу». Это пауза, а не ошибка.", c: "В некоторые моменты паузы не дадут — тогда попросите письменную версию." },
+  { cat: "энергия", q: "Устал от людей раньше, чем ожидал", a: "Предупредите заранее и уйдите: «Мне нужно идти». Выход раньше — это забота о себе, а не невежливость.", c: "Не подходит, если от ухода зависит безопасность другого человека — тогда так и скажите." },
+  { cat: "общение", q: "Не понимаю, чего от меня ждут", a: "Спросите прямо: «Что именно нужно от меня?» Формулировка «как это делается» помогает больше, чем «что не так».", c: "Если человек сам не знает — это тоже ответ: задача пока не сформулирована." },
+  { cat: "организация", q: "Передо мной незнакомый набор действий", a: "Запишите порядок на листке и держите рядом — не нужно держать в голове.", c: "Если порядок может поменяться, помогает не полный список, а первое действие." },
+  { cat: "сенсорика", q: "Музыка или свет в помещении невыносимы", a: "Попросите выключить или приглушить — один спокойный запрос. Если отказали, смените место.", c: "В общем помещении выключить могут не дать — тогда наушники и место у края." },
+  { cat: "сенсорика", q: "Хочется, чтобы никто не трогал", a: "Наушники, книга, место с краю — у стены или у выхода — читаемые знаки «не сейчас». Это честно и работает лучше слов.", c: "Некоторым людям такие знаки не читаются — тогда фраза «У меня сейчас пауза»." },
+  { cat: "организация", q: "Не могу начать задачу", a: "Разбейте на первый шаг, который меньше минуты. Открыть файл, написать одну строку.", c: "Если не идёт и после этого — это не лень: возможно, нужно отдохнуть или сменить обстановку." },
+  { cat: "организация", q: "Сорвался ритм дня", a: "Не возвращайтесь к «полному» дню — начните с одного пункта.", c: "Если день не спасти, переносите важное, а не пытайтесь ускориться." },
+  { cat: "общение", q: "Говорят «пойми намёк»", a: "Скажите спокойно: «Не понимаю намёков, скажите прямо» — это честно и экономит силы обоим.", c: "Иногда прямой вопрос воспримут как вызов — тогда уточните в письме." },
+  { cat: "энергия", q: "После встречи долго не отпускает", a: "Запишите, что именно задело, одной строкой. Иногда этого достаточно, чтобы это перестало крутиться.", c: "Если не отпускает днями — это повод не мучить себя, а поговорить со специалистом." },
+  { cat: "энергия", q: "Не знаю, сколько надо держаться", a: "Решите до входа: «До 30 минут». Свой предел — не слабость, а опора.", c: "Если отведённое время кончилось — выйти нормально, даже если не закончили." },
+  { cat: "общение", q: "Разговоры о светских мелочах", a: "Поддержите тему, которая была задана, тремя фразами и задайте один вопрос. Дальше можно молчать.", c: "Если и это тяжело — необязательно участвовать; короткое «мне интересно послушать» тоже выход." },
+  { cat: "общение", q: "Не хочется звонка", a: "Напишите сообщение с предложением обсудить в переписке — не всегда откажут.", c: "Если звонка не избежать — заранее выпишите две-три фразы и держите перед глазами." },
+
+  { group: "Тревожность", cat: "тревога", q: "Внезапно нахлынуло и стало страшно", a: "Назовите вслух или про себя: «Это тревога, она проходит». Дальше — одно физическое действие: опереться на что-то устойчивое, выпрямить спину, поставить обе ноги на пол.", c: "Если такое повторяется часто, сопровождается страхом смерти или избеганием мест — это повод к специалисту, а не повод «терпеть»." },
+  { group: "Тревожность", cat: "тревога", q: "Думаю по кругу об одном и том же", a: "Выпишите тревогу одной строкой и напишите под ней: «Что я могу сделать в ближайшие 24 часа». Часто ответ — «ничего», и это тоже ответ.", c: "Если размышления мешают спать и длятся неделями — это уже не «плохой день»; обсудите это со специалистом." },
+  { group: "Тревожность", cat: "тревога", q: "Тревога перед звонком или встречей", a: "Заранее решите, что будете делать при первых признаках: одно место у выхода, одна фраза, одна минута тишины. План снижает тревогу не потому, что он «правильный», а потому что уменьшает неизвестность.", c: "Если страх настолько сильный, что вы отменяете важное, — это не пример для «переделки», это повод к консультации." },
+  { group: "Тревожность", cat: "тревога", q: "Плохое самочувствие на публике", a: "Скажите себе: «Это я, а не сломалось». Если есть возможность, выйдите на воздух на две минуты — без реакции других людей это обычно замечают меньше, чем кажется.", c: "Если покраснение, дрожь и страх привлекают больше внимания, чем реальность, — это часто социофобия, и она лечится у специалиста." },
+  { group: "Тревожность", cat: "тревога", q: "Ночные мысли не дают уснуть", a: "Оставьте блокнот у кровати и выпишите тревоги списком. Не решайте их — только перенесите с головы на бумагу.", c: "Если бессонница длится больше двух недель, лучше обсудить с врачом: иногда это симптом другого состояния." },
+
+  { group: "СДВГ", cat: "сдвг", q: "Задачи начинаются с провала", a: "Начинайте не с задачи, а с настройки: таймер на 10 минут, один файл, одна строка. «Только десять минут» — это не метод лечения, но снижает порог входа.", c: "Если и это не срабатывает месяцами и это мешает работать или учиться — это повод для профессиональной оценки СДВГ, а не повод для самокритики." },
+  { group: "СДВГ", cat: "сдвг", q: "Невнимательность на встрече", a: "Садитесь и делайте пометки — не обязательно полными предложениями. Записанное не требует удержания в голове.", c: "Если вы регулярно теряете суть и это стоит вам рабочего места, — нужна поддержка, а не только приёмы." },
+  { group: "СДВГ", cat: "сдвг", q: "Импульсивное решение", a: "Перед покупкой или отправкой текста — пауза на перечитать через 10 минут. Не запрет, а дополнительное время.", c: "Если импульс управляет финансами или отношениями, обсудите это со специалистом — это не вопрос силы воли." },
+  { group: "СДВГ", cat: "сдвг", q: "Зависаю на телефоне", a: "Заведите переключатель: физически положите телефон в другую комнату или включите таймер на 15 минут. Короткий расход не должен обсуждаться как лень.", c: "Если «залипание» съедает рабочий день годами — это повод посмотреть на внимание вместе с врачом, а не только обвинять себя." },
+  { group: "СДВГ", cat: "сдвг", q: "Срывы планов", a: "Планируйте не «весь день», а один важный пункт и один запасной. Остальное — пожелания, а не обязательства.", c: "Если обещанное постоянно срывается и это бьёт по людям, честнее сокращать обещания, чем бороться с собой." },
+  { group: "СДВГ", cat: "сдвг", q: "Прилив энергии вне расписания", a: "Используйте его для одной задачи, а не для десяти: импульс энергии конечен, но он не требует немедленно всё.", c: "Если после прилива идёт день отдыха — это не сбой, а часть ритма." }
+];
+
+
+/* ===== js/content/facts.js ===== */
+const facts = [
+  { t: "Синдром Аспергера не выделяется отдельным диагнозом в МКБ-11", d: "С 2022 года в международной классификации МКБ-11 расстройства аутистического спектра описаны единой категорией. Одни специалисты говорят «Аспергер», другие — «РАС уровня 1»: это описание, а не разные люди.", src: "ВОЗ, МКБ-11 — проверить актуальную версию на официальном сайте" },
+  { t: "Аутизм — это спектр, а не шкала «нормальности»", d: "Люди с РАС различаются по чувствительности, речи и потребности в поддержке так же, как все остальные друг от друга. Опыт одного человека не описывает другого.", src: "Материалы autism societies — проверить ссылку перед публикацией" },
+  { t: "Сенсорная чувствительность — реальное переживание", d: "Шум, свет, текстура и запахи могут ощущаться сильнее, чем у большинства. Это влияет на усталость и концентрацию, и это нормально учитывать.", src: "NIH / NIMH — проверить ссылку" },
+  { t: "Нейроразнообразие — способ сказать «другой, не хуже»", d: "Подход нейроразнообразия говорит о различии в обработке информации. Это не программа лечения и не замена лечению для тех, кому оно нужно.", src: "Материалы Autism Europe — проверить" },
+  { t: "Специальные интересы дают опору и отдых", d: "Глубокая тема часто помогает восстановиться после нагрузки — это не «отвлечение», а рабочая стратегия.", src: "" },
+  { t: "РАС и СДВГ часто встречаются вместе", d: "Совместная встречаемость встречается часто, и это не «двойной набор ошибок»: разные механизмы, разная поддержка. Диагноз ставит специалист, а не приложение.", src: "Проверить по клиническим рекомендациям" },
+  { t: "Паническая атака не опасна для жизни сама по себе", d: "Это интенсивный эпизод тревоги с телесными симптомами — неприятно, но обычно проходит за минуты. Это не значит «просто не думайте об этом»: людям с паническим расстройством нужна помощь специалиста.", src: "Клинические рекомендации по паническому расстройству — проверить" }
+];
+
+
+/* ===== js/content/glossary.js ===== */
+const glossary = [
+  {
+    term: "РАС",
+    full: "расстройство аутистического спектра",
+    def: "Диагностическая категория, которая описывает различия в общении, восприятии и поведении. Потребность в поддержке у разных людей очень разная: кому-то достаточно спокойной среды, кому-то нужна постоянная помощь.",
+    why: "Одно слово не описывает человека целиком."
+  },
+  {
+    term: "Синдром Аспергера",
+    full: "прежнее название",
+    def: "Название, которое использовалось в старых классификациях. В МКБ-11 отдельной категории нет: такие состояния входят в РАС. Многие взрослые продолжают говорить о себе «у меня Аспергер» — это их право.",
+    why: "Если человек так себя называет, не стоит поправлять его без просьбы."
+  },
+  {
+    term: "Нейроразнообразие",
+    full: "подход, а не диагноз",
+    def: "Идея, что различия в работе нервной системы — вариант нормы, а не отклонение. Подход не отменяет поддержки и лечения там, где человек в них нуждается.",
+    why: "Помогает говорить о различиях без оценки «хуже — лучше»."
+  },
+  {
+    term: "Сенсорная перегрузка",
+    full: "её часто называют просто «перегруз»",
+    def: "Состояние, когда сигналов слишком много: звук, свет, люди, движение. Становится трудно думать, говорить и выбирать; хочется уйти или закрыться.",
+    why: "Это не каприз и не слабая воля — телу действительно тяжело."
+  },
+  {
+    term: "Стимминг",
+    full: "повторяющиеся действия",
+    def: "Повторяющиеся движения или звуки: качать ногой, крутить предмет в руках, ходить по кругу, повторять фразу. Часто помогает регулировать состояние и сосредоточиться.",
+    why: "Обычно это не привычка, которую нужно убирать."
+  },
+  {
+    term: "Маскинг",
+    full: "скрывание особенностей",
+    def: "Привычка подстраиваться под ожидания окружающих и скрывать то, что выдаёт особенности: подавлять стимминг, поддерживать разговор через силу, копировать чужое поведение.",
+    why: "Стоит много сил и может истощать сильнее самой нагрузки."
+  },
+  {
+    term: "Специальный интерес",
+    full: "глубокая тема",
+    def: "Тема, в которую человек погружается надолго и подробно. Она может давать отдых, опору и ощущение компетентности.",
+    why: "Это не «отвлечение от важного», а рабочая стратегия восстановления."
+  },
+  {
+    term: "Исполнительные функции",
+    full: "планирование и запуск задач",
+    def: "Способность начать дело, удержать его в голове, переключиться и довести до конца. При РАС и СДВГ эта способность может требовать внешней опоры: списков, таймеров, напоминаний.",
+    why: "Трудность с запуском — не лень."
+  },
+  {
+    term: "СДВГ",
+    full: "синдром дефицита внимания и гиперактивности",
+    def: "Состояние, при котором сложно удерживать внимание, тормозить импульс и организовывать дела. Диагноз ставит специалист, а не тест из интернета.",
+    why: "Часто встречается вместе с РАС, но это не одно и то же."
+  },
+  {
+    term: "Сенсорный профиль",
+    full: "индивидуальная чувствительность",
+    def: "То, как человек воспринимает звук, свет, текстуру, запах и прикосновения. У одного и того же человека чувствительность может различаться по разным органам чувств.",
+    why: "Помогает объяснить, почему одно и то же место кому-то спокойно, а кому-то невыносимо."
+  }
+];
+
+
+/* ===== js/content/state.js ===== */
+const states = [
+  { id: "calm", label: "Спокойно", hint: "ровно, без напряжения" },
+  { id: "tense", label: "Напряжённо", hint: "как будто что-то давит" },
+  { id: "overload", label: "Много всего", hint: "трудно воспринимать" },
+  { id: "tired", label: "Сил мало", hint: "хочется остановиться" },
+  { id: "unsure", label: "Не понимаю", hint: "трудно назвать" }
+];
+const factors = [
+  "шум",
+  "свет",
+  "люди",
+  "сон",
+  "еда",
+  "здоровье",
+  "дорога",
+  "работа"
+];
+
+
+/* ===== js/content/library.js ===== */
+const library = [
+  {
+    sec: "Официальные и справочные",
+    items: [
+      { t: "ВОЗ — МКБ-11, расстройства аутистического спектра", d: "Официальная классификация; здесь можно посмотреть, как описаны РАС.", u: "https://icd.who.int/" },
+      { t: "Клинические рекомендации Минздрава РФ", d: "Официальные документы по психиатрии, в том числе по паническому расстройству.", u: "https://cr.minzdrav.gov.ru/" },
+      { t: "Российское общество психиатров", d: "Профессиональное сообщество, клинические материалы.", u: "https://psychiatr.ru/" }
+    ]
+  },
+  {
+    sec: "Про аутизм и нейроразнообразие",
+    items: [
+      { t: "Autism Europe", d: "Европейская ассоциация; материалы для взрослых с РАС и их близких.", u: "https://autismeurope.org/" },
+      { t: "National Autistic Society", d: "Крупный британский ресурс: практические статьи, гайды по жизни с РАС.", u: "https://www.autism.org.uk/" },
+      { t: "Spectrum News", d: "Журналистика и исследования об аутизме; статьи для неспециалистов.", u: "https://spectrumnews.org/" }
+    ]
+  },
+  {
+    sec: "Тревожность и паника",
+    items: [
+      { t: "Anxiety UK", d: "Британская организация; понятные материалы о тревоге, панике и поддержке.", u: "https://www.anxietyuk.org.uk/" },
+      { t: "ADAA", d: "Американская ассоциация по тревоге и депрессии; раздел для людей, а не только для врачей.", u: "https://adaa.org/" },
+      { t: "NIMH — Anxiety Disorders", d: "Национальный институт психического здоровья США; обзор состояний и симптомов.", u: "https://www.nimh.nih.gov/health/topics/anxiety-disorders" }
+    ]
+  },
+  {
+    sec: "СДВГ",
+    items: [
+      { t: "CHADD", d: "Американская организация по СДВГ: материалы для взрослых, гайды, сообщества.", u: "https://chadd.org/" },
+      { t: "ADDitude", d: "Журнал о СДВГ; практические статьи, которые люди реально читают.", u: "https://www.additudemag.com/" },
+      { t: "NIMH — ADHD", d: "Официальный обзор СДВГ: симптомы, лечение, исследования.", u: "https://www.nimh.nih.gov/health/topics/attention-deficit-hyperactivity-disorder-adhd" }
+    ]
+  },
+  {
+    sec: "Блоги и сообщества",
+    items: [
+      { t: "r/autism", d: "Крупное сообщество Reddit: обсуждения от первых лиц, практика, а не медицинские советы.", u: "https://www.reddit.com/r/autism/" },
+      { t: "r/ADHD", d: "Сообщество СДВГ: опыт, лайфхаки, вопросы к специалистам.", u: "https://www.reddit.com/r/ADHD/" },
+      { t: "Wrong Planet", d: "Форум для людей с РАС и их близких.", u: "https://wrongplanet.net/" }
+    ]
+  }
+];
+
+
+/* ===== js/content/phrases.js ===== */
+const phraseGroups = [
+  {
+    cat: "Попросить паузу",
+    items: [
+      "Мне нужно несколько минут.",
+      "Давайте сделаем паузу.",
+      "Я вернусь к этому через десять минут.",
+      "Можно я подумаю и отвечу позже?"
+    ]
+  },
+  {
+    cat: "Переспросить",
+    items: [
+      "Повторите, пожалуйста, медленнее.",
+      "Уточните, что именно нужно от меня?",
+      "Я не понял, можно ещё раз?",
+      "Правильно понял, что речь о …?"
+    ]
+  },
+  {
+    cat: "Выйти из ситуации",
+    items: [
+      "Мне нужно выйти на пару минут.",
+      "Мне нужно идти, продолжим позже.",
+      "Я закончу и вернусь.",
+      "Сейчас не могу продолжить — напишу позже."
+    ]
+  },
+  {
+    cat: "Отказаться",
+    items: [
+      "Сейчас не могу.",
+      "Мне это не подходит.",
+      "Давайте без этого.",
+      "Спасибо, я пропущу."
+    ]
+  },
+  {
+    cat: "Попросить помочь",
+    items: [
+      "Помогите, пожалуйста, разобраться.",
+      "Объясните, пожалуйста, по шагам.",
+      "Мне нужно, чтобы вы сказали, что делать дальше."
+    ]
+  },
+  {
+    cat: "О себе",
+    items: [
+      "Мне нужно больше времени, чтобы ответить.",
+      "Мне проще написать, чем сказать по телефону.",
+      "Я лучше воспринимаю письменно — пришлите, пожалуйста, сообщением."
+    ]
+  },
+  {
+    cat: "Границы",
+    items: [
+      "Не трогайте меня, пожалуйста.",
+      "Я сейчас не готов разговаривать.",
+      "Мне нужно побыть одному."
+    ]
+  },
+  {
+    cat: "У врача",
+    items: [
+      "Мне сложно формулировать на месте — можно я запишу вопросы?",
+      "Говорите, пожалуйста, медленнее.",
+      "Повторите, пожалуйста, что мне нужно делать дальше."
+    ]
+  }
+];
+
+
+/* ===== js/search.js ===== */
+
+
+
+
+
+
+function norm(s) {
+  return String(s).toLowerCase().replace(/ё/g, "е").trim();
+}
+function buildIndex() {
+  const items = [];
+
+  scenarios.forEach((s) =>
+    items.push({
+      sec: "Сценарии",
+      title: s.title,
+      text: s.intro + " " + s.prep.join(" ") + " " + s.after.join(" "),
+      href: "#/scenarios/" + s.id
+    })
+  );
+
+  tips.forEach((t) =>
+    items.push({
+      sec: "Советы",
+      title: t.q,
+      text: t.a + " " + t.c,
+      href: "#/tips"
+    })
+  );
+
+  facts.forEach((f) => items.push({ sec: "Факты", title: f.t, text: f.d + " " + (f.src || ""), href: "#/facts" }));
+
+  glossary.forEach((g) =>
+    items.push({ sec: "Словарь", title: g.term, text: g.full + " " + g.def + " " + g.why, href: "#/glossary" })
+  );
+
+  library.forEach((sec) =>
+    sec.items.forEach((i) =>
+      items.push({ sec: "Библиотека", title: i.t, text: i.d, href: i.u, external: true })
+    )
+  );
+
+  phraseGroups.forEach((g) =>
+    g.items.forEach((p) => items.push({ sec: "Фразы", title: p, text: g.cat, href: "#/phrases" }))
+  );
+
+  return items.map((i) => ({ ...i, nTitle: norm(i.title), nText: norm(i.text) }));
+}
+
+const index = buildIndex();
+function search(query, limit = 12) {
+  const q = norm(query);
+  if (q.length < 2) return [];
+  const words = q.split(/\s+/).filter(Boolean);
+
+  return index
+    .map((item) => {
+      let score = 0;
+      for (const w of words) {
+        if (item.nTitle.includes(w)) score += 6;
+        if (item.nText.includes(w)) score += 2;
+      }
+      return { item, score };
+    })
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((r) => r.item);
+}
+
+
+/* ===== js/router.js ===== */
+const router = {
+  routes: {},
+  current: "home",
+  onNavigate: null,
+
+  register(path, view) {
+    this.routes[path] = view;
+  },
+
+  go(path, replace = false) {
+    const hash = "#/" + path;
+    if (location.hash === hash) {
+      this.render();
+      return;
+    }
+    if (replace) location.replace(hash);
+    else location.hash = hash;
+  },
+
+  parse() {
+    const raw = location.hash.replace(/^#\/?/, "").trim();
+    const parts = raw.split("/");
+    const base = parts[0] || "home";
+    const params = parts.slice(1);
+    const isSub = this.routes[base] && params.length > 0;
+    const path = isSub && this.routes[base + "-item"] ? base + "-item" : base;
+    return { path: path || "home", params };
+  },
+
+  render() {
+    const { path, params } = this.parse();
+    const view = this.routes[path] || this.routes.home;
+    this.current = this.routes[path] ? path : "home";
+    const main = document.querySelector("#main");
+    main.innerHTML = "";
+    this._cleanup = null;
+    try {
+      const cleanup = view(main, params);
+      if (typeof cleanup === "function") this._cleanup = cleanup;
+    } catch (err) {
+      console.error("Не удалось открыть экран:", err);
+      main.innerHTML =
+        '<div class="card"><h2>Экран не открылся</h2>' +
+        "<p>Что-то сломалось при отрисовке. Данные не потеряны — вернитесь на главную.</p>" +
+        '<div class="row tight"><a class="btn" href="#/home">На главную</a></div>' +
+        '<p class="note">Подробности — в консоли браузера.</p></div>';
+    }
+    this.updateNav();
+    document.title = (main.querySelector("h1")?.textContent || "Тихо") + " — Тихо";
+    if (!location.hash.startsWith("#/home")) window.scrollTo(0, 0);
+    main.focus({ preventScroll: true });
+  },
+
+  updateNav() {
+    document.querySelectorAll(".nav-i").forEach((a) => {
+      const active = a.getAttribute("href") === "#/" + this.current;
+      a.classList.toggle("active", active);
+      if (active) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    const crumb = document.querySelector("#crumb");
+    const active = document.querySelector(".nav-i.active");
+    if (crumb) crumb.textContent = active ? active.textContent.trim() : "Тихо";
+  },
+
+  start() {
+    window.addEventListener("hashchange", () => {
+      if (typeof this._cleanup === "function") this._cleanup();
+      this.render();
+      if (this.onNavigate) this.onNavigate();
+    });
+    if (!location.hash) location.replace("#/home");
+    this.render();
+  }
+};
+
+
+/* ===== js/views/home.js ===== */
+function homeView(root) {
+  root.innerHTML = `
+    ${pageHeader("Тихо", "Одно действие за раз. Выйти можно в любой момент.")}
+    <button class="hero" type="button" data-open-overload>
+      <span><b>Сейчас перегруз</b><span>Одно действие за раз. Остальное подождёт.</span></span>
+      <span class="hero-go">Открыть →</span>
+    </button>
+
+    <h2 class="sec-h" style="margin-top:22px">Быстрый доступ</h2>
+    <div class="grid g3">
+      <a class="tile" href="#/scenarios"><b>Сценарии</b><span>Что будет происходить — заранее</span></a>
+      <a class="tile" href="#/tips"><b>Советы</b><span>Короткие, с оговоркой «когда не подходит»</span></a>
+      <a class="tile" href="#/phrases"><b>Фразы</b><span>Готовые слова на ситуацию</span></a>
+      <a class="tile" href="#/anxiety"><b>Тревожность</b><span>Приёмы на момент, когда тревога уже здесь</span></a>
+      <a class="tile" href="#/adhd"><b>СДВГ</b><span>Запуск задачи и удержание внимания</span></a>
+      <a class="tile" href="#/focus"><b>Таймеры</b><span>Обратный отсчёт без серий и очков</span></a>
+      <a class="tile" href="#/practices"><b>Практики</b><span>Спокойные занятия на минуту</span></a>
+      <a class="tile" href="#/journal"><b>Записи</b><span>Свободным текстом, только у вас</span></a>
+      <a class="tile" href="#/state"><b>Состояние</b><span>Короткая отметка, как сейчас</span></a>
+      <a class="tile" href="#/library"><b>Библиотека</b><span>Статьи и блоги со ссылками</span></a>
+      <a class="tile" href="#/help"><b>Помощь и границы</b><span>Что приложение не делает</span></a>
+    </div>`;
+
+  root.querySelector("[data-open-overload]").onclick = () => window.__tiho.openOverload();
+}
+
+
+/* ===== js/views/scenarios.js ===== */
+function scenariosView(root) {
+  root.innerHTML = `
+    ${pageHeader("Сценарии", "Заранее известно, что будет происходить. Порядок можно не соблюдать, любой шаг можно пропустить.")}
+    <div class="grid g2">
+      ${scenarios
+        .map(
+          (s) => `
+        <div class="card">
+          <h2>${escapeHtml(s.title)}</h2>
+          <p>${escapeHtml(s.intro)}</p>
+          <div class="row tight"><a class="btn" href="#/scenarios/${s.id}">Открыть шаги</a></div>
+        </div>`
+        )
+        .join("")}
+    </div>`;
+}
+function scenarioView(root, [id]) {
+  const s = scenarios.find((x) => x.id === id);
+  if (!s) {
+    location.replace("#/scenarios");
+    return;
+  }
+
+  root.innerHTML = `
+    ${pageHeader(s.title, escapeHtml(s.intro), "scenarios")}
+    ${canSpeak() ? `<div class="row tight" style="margin-top:-10px"><button class="btn ghost" id="scSpeak" type="button">Прослушать сценарий</button></div>` : ""}
+    <div class="prep">
+      <div class="prep-h">Подготовка — прочитайте перед началом</div>
+      <ul class="ul">${s.prep.map((p) => `<li><span class="num">·</span><span>${escapeHtml(p)}</span></li>`).join("")}</ul>
+    </div>
+    <ol class="steps">
+      ${s.steps.map((st) => `<li><div><p>${escapeHtml(st.t)}</p>${st.n ? `<div class="note">${escapeHtml(st.n)}</div>` : ""}</div></li>`).join("")}
+    </ol>
+    <div class="exitbox"><b>Остановиться в любой момент нормально.</b> Это завершённый путь, а не провал: ничего не сломалось, возвращайтесь, когда будете готовы.</div>
+    <div class="prep after" style="margin-top:14px">
+      <div class="prep-h">После — когда всё закончится</div>
+      <ul class="ul">${s.after.map((p) => `<li><span class="num">·</span><span>${escapeHtml(p)}</span></li>`).join("")}</ul>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Личная строка к этому сценарию</h3>
+      <p class="note">Что помогло или что сработало иначе. Хранится только на этом устройстве — или не сохраняйте вовсе.</p>
+      <label for="scNote" class="sr-only">Заметка к сценарию</label>
+      <textarea id="scNote" rows="2" maxlength="600" placeholder="необязательно"></textarea>
+      <div class="row tight">
+        <button class="btn" id="scSave" type="button">Сохранить</button>
+        <button class="btn ghost" id="scClear" type="button">Убрать</button>
+      </div>
+      <p class="note" id="scState"></p>
+    </div>`;
+
+  const key = "scNote:" + s.id;
+  const ta = root.querySelector("#scNote");
+  const stateEl = root.querySelector("#scState");
+  ta.value = storage.get(key, "");
+  const say = (msg) => (stateEl.textContent = msg);
+  if (ta.value) say("Заметка загружена с этого устройства.");
+
+  root.querySelector("#scSave").onclick = () => {
+    const v = ta.value.trim();
+    if (v) {
+      storage.set(key, v);
+      say("Сохранено на этом устройстве.");
+    } else {
+      storage.remove(key);
+      say("Пусто — ничего не хранится.");
+    }
+  };
+  root.querySelector("#scClear").onclick = () => {
+    storage.remove(key);
+    ta.value = "";
+    say("Заметка удалена.");
+  };
+
+  const speakBtn = root.querySelector("#scSpeak");
+  if (speakBtn) {
+    speakBtn.onclick = () => {
+      const text = [
+        s.title + ".",
+        s.intro,
+        "Подготовка.",
+        ...s.prep,
+        "Шаги.",
+        ...s.steps.map((st, i) => `${i + 1}. ${st.t}${st.n ? " " + st.n : ""}`),
+        "После.",
+        ...s.after
+      ].join(" ");
+      speak(text, speakBtn);
+    };
+  }
+
+  return () => stopSpeaking();
+}
+
+
+/* ===== js/views/tips.js ===== */
+
+
+const CAT_LABELS = {
+  "сенсорика": "Восприятие",
+  "общение": "Общение",
+  "энергия": "Силы",
+  "организация": "Организация",
+  "тревога": "Тревога",
+  "сдвг": "СДВГ"
+};
+function tipsView(root) {
+  const cats = ["все", ...new Set(tips.map((t) => t.cat))];
+  root.innerHTML = `
+    ${pageHeader("Советы", "Каждый совет — необязательное предложение. Если не подходит — это нормально.")}
+    <div class="chiprow" role="group" aria-label="Фильтр по теме">
+      ${cats
+        .map(
+          (c) =>
+            `<button class="chip" type="button" data-cat="${escapeHtml(c)}" aria-pressed="${c === "все"}">${
+              c === "все" ? "Все" : escapeHtml(CAT_LABELS[c] || c)
+            }</button>`
+        )
+        .join("")}
+    </div>
+    <div class="grid g2" id="tipList" style="margin-top:16px"></div>
+    <p class="note" style="margin-top:14px">Незнакомое слово — в <a href="#/glossary">словаре</a>.</p>
+    <div class="exitbox"><b>Ничего здесь не обязательно.</b> Если совет не подошёл — это завершённая попытка, а не провал.</div>`;
+
+  const list = root.querySelector("#tipList");
+  let cat = "все";
+  let current = [];
+
+  function draw() {
+    const items = cat === "все" ? tips : tips.filter((t) => t.cat === cat);
+    current = items;
+    list.innerHTML = items
+      .map(
+        (t, i) => `
+      <div class="card">
+        <div class="card-head">
+          <h2>${escapeHtml(t.q)}</h2>
+          ${canSpeak() ? `<button class="speak-btn" type="button" data-speak="${i}">Слушать</button>` : ""}
+        </div>
+        <p>${escapeHtml(t.a)}</p>
+        <div class="caveat"><b>Когда не подходит:</b> ${escapeHtml(t.c)}</div>
+      </div>`
+      )
+      .join("");
+  }
+
+  root.querySelectorAll("[data-cat]").forEach((b) =>
+    b.addEventListener("click", () => {
+      stopSpeaking();
+      cat = b.dataset.cat;
+      root.querySelectorAll("[data-cat]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      draw();
+    })
+  );
+
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-speak]");
+    if (!b) return;
+    const t = current[Number(b.dataset.speak)];
+    if (!t) return;
+    speak(`${t.q}. ${t.a}. Когда не подходит: ${t.c}`, b);
+  });
+
+  draw();
+
+  return () => stopSpeaking();
+}
+
+
+/* ===== js/views/conditions.js ===== */
+
+
+function group(groupName, intro, extra) {
+  const items = tips.filter((t) => t.group === groupName);
+  return `
+    ${pageHeader(groupName, intro)}
+    ${extra}
+    <div class="grid g2">
+      ${items
+        .map(
+          (t) => `
+        <div class="card">
+          <h2>${escapeHtml(t.q)}</h2>
+          <p>${escapeHtml(t.a)}</p>
+          <div class="caveat"><b>Когда не подходит:</b> ${escapeHtml(t.c)}</div>
+        </div>`
+        )
+        .join("")}
+    </div>
+    <p class="note" style="margin-top:16px">Это не медицинские рекомендации и не замена консультации специалиста. Если состояние длится неделями или мешает жить — это повод обратиться к врачу, а не тренировать себя.</p>`;
+}
+
+const anxietyExtra = `
+  <div class="card">
+    <h3>Инструмент на этот случай</h3>
+    <p>Если сейчас остро — откройте «Сейчас перегруз»: один шаг, тихий экран. Это не лечение паники, а способ пережить минуту.</p>
+    <div class="row tight">
+      <button class="btn" type="button" data-open-overload>Сейчас перегруз</button>
+      <a class="btn ghost" href="#/library">Материалы о тревоге</a>
+    </div>
+  </div>`;
+
+const adhdExtra = `
+  <div class="card">
+    <h3>Таймер на одну задачу</h3>
+    <p>Если не получается начать — поставьте 10 минут и разрешите себе остановиться в конце. Остановка после таймера входит в замысел, а не считается провалом.</p>
+    <div class="row tight">
+      <a class="btn" href="#/focus/10">Таймер на 10 минут</a>
+      <a class="btn ghost" href="#/library">Материалы о СДВГ</a>
+    </div>
+  </div>`;
+function anxietyView(root) {
+  root.innerHTML = group(
+    "Тревожность",
+    "Приёмы на момент, когда тревога уже здесь. Не лечение — снижение нагрузки сейчас.",
+    anxietyExtra
+  );
+  root.querySelector("[data-open-overload]")?.addEventListener("click", () => window.__tiho.openOverload());
+}
+function adhdView(root) {
+  root.innerHTML = group(
+    "СДВГ",
+    "Приёмы на запуск и удержание задачи. Они не заменяют диагноз и поддержку специалиста.",
+    adhdExtra
+  );
+}
+
+
+/* ===== js/views/phrases.js ===== */
+
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+function phrasesView(root) {
+  root.innerHTML = `
+    ${pageHeader("Фразы", "Готовые короткие формулировки. Их можно не запоминать: откройте и покажите или скопируйте.")}
+    <p class="note" style="margin:-10px 0 18px">Это не сценарий общения и не «правильные» слова — просто варианты, которые снимают необходимость придумывать на месте.</p>
+    ${phraseGroups
+      .map(
+        (g) => `
+      <h2 class="sec-h">${escapeHtml(g.cat)}</h2>
+      <div class="card phrase-card">
+        ${g.items
+          .map(
+            (p) => `
+          <div class="phrase-row">
+            <span class="phrase-t">${escapeHtml(p)}</span>
+            <button class="btn ghost phrase-copy" type="button" data-copy="${escapeHtml(p)}">Копировать</button>
+          </div>`
+          )
+          .join("")}
+      </div>`
+      )
+      .join("")}
+    <p class="note" style="margin-top:16px">Если фраза не подошла к ситуации — это нормально, у всех свои формулировки. Свои можно записать в «Записях».</p>`;
+
+  root.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copy]");
+    if (!b) return;
+    const ok = await copyText(b.dataset.copy);
+    notice(ok ? "Скопировано." : "Не удалось скопировать — выделите текст вручную.", ok ? "ok" : "alarm");
+    if (ok) {
+      const prev = b.textContent;
+      b.textContent = "Скопировано";
+      setTimeout(() => (b.textContent = prev), 1600);
+    }
+  });
+}
+
+
+/* ===== js/views/journal.js ===== */
+
+
+const LIMIT = 300;
+
+const PROMPTS = [
+  "что помогло сегодня",
+  "что было слишком громким",
+  "что отложить на завтра",
+  "одна фраза, которая пригодится"
+];
+function journalView(root) {
+  root.innerHTML = `
+    ${pageHeader("Мои записи", "Свободный текст. Без шкал, счётчиков и напоминаний. Хранится только в этом браузере и удаляется здесь же.")}
+    <div class="card">
+      <label for="jText" style="display:block;font-weight:650;margin-bottom:8px">Новая запись</label>
+      <div class="chiprow" style="margin-bottom:10px">
+        ${PROMPTS.map((p) => `<button class="chip" type="button" data-prompt="${escapeHtml(p)}">${escapeHtml(p)}</button>`).join("")}
+      </div>
+      <textarea id="jText" rows="3" maxlength="4000" placeholder="Что угодно, как есть. Можно три слова."></textarea>
+      <div class="row tight">
+        <button class="btn primary" id="jAdd" type="button">Добавить</button>
+        <button class="btn ghost" id="jClearAll" type="button">Удалить все записи</button>
+      </div>
+      <p class="note" id="jHint"></p>
+    </div>
+
+    <div class="j-tools">
+      <label for="jSearch" class="sr-only">Поиск по записям</label>
+      <input type="text" id="jSearch" placeholder="Поиск по записям" autocomplete="off">
+      <span class="note" id="jCount"></span>
+    </div>
+    <div id="jList" style="margin-top:12px"></div>`;
+
+  const list = root.querySelector("#jList");
+  const hint = root.querySelector("#jHint");
+  const count = root.querySelector("#jCount");
+  const ta = root.querySelector("#jText");
+  const search = root.querySelector("#jSearch");
+
+  function draw() {
+    const all = storage.get("journal", []);
+    const q = search.value.trim().toLowerCase();
+    const items = q ? all.filter((n) => n.t.toLowerCase().includes(q)) : all;
+
+    count.textContent = all.length ? `Записей: ${all.length} из ${LIMIT}` : "";
+    if (!items.length) {
+      list.innerHTML = q
+        ? `<p class="j-empty">По этому запросу ничего нет. Это нормально — записей может и не быть.</p>`
+        : `<p class="j-empty">Пока ничего нет — и это нормально: записи не обязательны.</p>`;
+      return;
+    }
+    list.innerHTML = items
+      .map(
+        (n) => `
+      <div class="j-item">
+        <div class="j-head">
+          <span class="mono">${fmtDate(n.at)}</span>
+          <button class="link-btn" type="button" data-del="${n.id}">Удалить</button>
+        </div>
+        <div class="j-body">${escapeHtml(n.t)}</div>
+      </div>`
+      )
+      .join("");
+  }
+
+  root.querySelectorAll("[data-prompt]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const p = b.dataset.prompt;
+      ta.value = ta.value.trim() ? ta.value.trim() + "\n" + p : p;
+      ta.focus();
+    })
+  );
+
+  root.querySelector("#jAdd").onclick = () => {
+    const t = ta.value.trim();
+    if (!t) {
+      hint.textContent = "Пока пусто — ничего не добавлено.";
+      return;
+    }
+    const items = storage.get("journal", []);
+    items.unshift({ id: String(Date.now()) + Math.random().toString(36).slice(2, 6), t, at: Date.now() });
+    const ok = storage.set("journal", items.slice(0, LIMIT));
+    ta.value = "";
+    hint.textContent = ok
+      ? "Запись сохранена на этом устройстве."
+      : "Не удалось сохранить: хранилище браузера заполнено или недоступно.";
+    draw();
+  };
+
+  root.querySelector("#jClearAll").onclick = () => {
+    const items = storage.get("journal", []);
+    if (!items.length) {
+      hint.textContent = "Записей нет.";
+      return;
+    }
+    if (!confirm("Удалить все записи? Вернуть их будет нельзя.")) return;
+    storage.remove("journal");
+    hint.textContent = "Все записи удалены.";
+    draw();
+  };
+
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-del]");
+    if (!b) return;
+    const items = storage.get("journal", []).filter((n) => n.id !== b.dataset.del);
+    storage.set("journal", items);
+    hint.textContent = "Запись удалена.";
+    draw();
+  });
+
+  search.addEventListener("input", draw);
+  draw();
+}
+
+
+/* ===== js/views/state.js ===== */
+
+
+
+const STATE_LIMIT = 200;
+
+function stateById(id) {
+  return states.find((s) => s.id === id);
+}
+function stateView(root) {
+  root.innerHTML = `
+    ${pageHeader(
+      "Состояние",
+      "Отметьте, как сейчас, — если это полезно. Это не диагностика и не шкала: приложение не делает выводов и не оценивает вас."
+    )}
+    <div class="card">
+      <h3>Как сейчас?</h3>
+      <div class="state-choices" id="stateChoices" role="group" aria-label="Как сейчас">
+        ${states
+          .map(
+            (s) => `
+          <button class="state-choice" type="button" data-state="${s.id}" aria-pressed="false">
+            <b>${escapeHtml(s.label)}</b>
+            <span>${escapeHtml(s.hint)}</span>
+          </button>`
+          )
+          .join("")}
+      </div>
+
+      <p class="note" style="margin:16px 0 6px">Что повлияло — если хочется отметить.</p>
+      <div class="chiprow" id="factorChips" role="group" aria-label="Что повлияло">
+        ${factors.map((f) => `<button class="chip" type="button" data-factor="${escapeHtml(f)}" aria-pressed="false">${escapeHtml(f)}</button>`).join("")}
+      </div>
+
+      <label for="stateNote" class="sr-only">Короткая заметка</label>
+      <input type="text" id="stateNote" maxlength="200" placeholder="одна строка, если хочется" style="margin-top:12px">
+      <div class="row tight">
+        <button class="btn primary" id="stateSave" type="button">Сохранить отметку</button>
+      </div>
+      <p class="note" id="stateHint">Отметка хранится только на этом устройстве и удаляется здесь же.</p>
+    </div>
+
+    <h2 class="sec-h" id="stateHistoryHead">Ваши отметки</h2>
+    <p class="note" id="stateCount" style="margin-top:-4px"></p>
+    <div id="stateList"></div>`;
+
+  let chosenState = "";
+  const chosenFactors = new Set();
+
+  root.querySelectorAll("[data-state]").forEach((b) =>
+    b.addEventListener("click", () => {
+      chosenState = b.dataset.state;
+      root.querySelectorAll("[data-state]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    })
+  );
+
+  root.querySelectorAll("[data-factor]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const f = b.dataset.factor;
+      if (chosenFactors.has(f)) chosenFactors.delete(f);
+      else chosenFactors.add(f);
+      b.setAttribute("aria-pressed", String(chosenFactors.has(f)));
+    })
+  );
+
+  const list = root.querySelector("#stateList");
+  const count = root.querySelector("#stateCount");
+  const hint = root.querySelector("#stateHint");
+
+  function draw() {
+    const items = storage.get("stateLog", []);
+    count.textContent = items.length ? `Всего: ${items.length}` : "";
+    if (!items.length) {
+      list.innerHTML = `<p class="j-empty">Пока нет отметок. Это не обязательно — можно просто закрыть экран.</p>`;
+      return;
+    }
+    list.innerHTML = items
+      .map((n) => {
+        const s = stateById(n.state);
+        return `
+      <div class="j-item">
+        <div class="j-head">
+          <span class="mono">${fmtDate(n.at)}</span>
+          <button class="link-btn" type="button" data-del="${n.id}">Удалить</button>
+        </div>
+        <div class="j-body"><b>${escapeHtml(s ? s.label : "Без названия")}</b>${
+          n.factors && n.factors.length ? ` · ${n.factors.map((f) => escapeHtml(f)).join(", ")}` : ""
+        }</div>
+        ${n.note ? `<div class="note" style="white-space:pre-wrap">${escapeHtml(n.note)}</div>` : ""}
+      </div>`;
+      })
+      .join("");
+  }
+
+  root.querySelector("#stateSave").onclick = () => {
+    if (!chosenState) {
+      hint.textContent = "Сначала выберите, как сейчас, — это одна кнопка.";
+      return;
+    }
+    const note = root.querySelector("#stateNote").value.trim();
+    const items = storage.get("stateLog", []);
+    items.unshift({
+      id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
+      at: Date.now(),
+      state: chosenState,
+      factors: [...chosenFactors],
+      note
+    });
+    const ok = storage.set("stateLog", items.slice(0, STATE_LIMIT));
+
+    chosenState = "";
+    chosenFactors.clear();
+    root.querySelectorAll("[data-state]").forEach((x) => x.setAttribute("aria-pressed", "false"));
+    root.querySelectorAll("[data-factor]").forEach((x) => x.setAttribute("aria-pressed", "false"));
+    root.querySelector("#stateNote").value = "";
+
+    hint.textContent = ok
+      ? "Отметка сохранена на этом устройстве."
+      : "Не удалось сохранить: хранилище браузера заполнено или недоступно.";
+    draw();
+  };
+
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-del]");
+    if (!b) return;
+    storage.set(
+      "stateLog",
+      storage.get("stateLog", []).filter((n) => n.id !== b.dataset.del)
+    );
+    hint.textContent = "Отметка удалена.";
+    draw();
+  });
+
+  draw();
+}
+
+
+/* ===== js/views/practices.js ===== */
+function practicesView(root) {
+  root.innerHTML = `
+    ${pageHeader("Практики", "Здесь ничего не нужно доводить до конца. Это не лечение — способ вернуть себе опору на минуту.")}
+
+    <div class="grid g2">
+      <div class="card">
+        <h2>Медленный выдох</h2>
+        <p>Круговой ритм с видимой шкалой. Остановиться можно на любом вдохе.</p>
+        <div class="breath-wrap">
+          <div class="breath" id="breath">Дыхание</div>
+        </div>
+        <div class="timer-cap mono" id="breathTime">00:00</div>
+        <div class="row" style="justify-content:center">
+          <button class="btn primary" id="bStart" type="button">Начать</button>
+          <button class="btn" id="bStop" type="button" disabled>Остановить</button>
+        </div>
+        <p class="caveat">Если кружится голова или неприятно — остановитесь. Это не упражнение на снижение тревоги и не метод лечения.</p>
+      </div>
+
+      <div class="card">
+        <h2>Разложить по оттенку</h2>
+        <p>Без таймера и без очков. Порядок не проверяется.</p>
+        <div class="sortgame" id="sortGrid"></div>
+        <div class="row tight">
+          <button class="btn ghost" id="sortUndo" type="button">Отменить ход</button>
+          <button class="btn ghost" id="sortNew" type="button">Новый набор</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Пять вещей вокруг</h2>
+        <p>Посмотрите вокруг и отметьте про себя то, что видите. Не обязательно все пять.</p>
+        <p class="note" id="fiveInfo" style="font-size:15px;color:var(--ink);min-height:44px"></p>
+        <div class="row tight">
+          <button class="btn" id="fiveNext" type="button">Следующая подсказка</button>
+          <button class="btn ghost" id="fiveReset" type="button">С начала</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="exitbox" style="margin-top:16px"><b>Останавливаться в любой момент нормально.</b> Это завершённая практика, а не провал.</div>`;
+
+  /* ---------- дыхание ---------- */
+  const bEl = root.querySelector("#breath");
+  const bTime = root.querySelector("#breathTime");
+  const bStart = root.querySelector("#bStart");
+  const bStop = root.querySelector("#bStop");
+  let phaseTimer = null;
+  let clockTimer = null;
+  let phase = 0;
+  let elapsed = 0;
+
+  const PHASES = [
+    { label: "Вдох", cls: "in", ms: 4000 },
+    { label: "Выдох", cls: "", ms: 6000 }
+  ];
+
+  function cycle() {
+    const p = PHASES[phase % 2];
+    bEl.textContent = p.label;
+    bEl.classList.toggle("in", p.cls === "in");
+    phase++;
+    phaseTimer = setTimeout(cycle, p.ms);
+  }
+
+  function stopBreath() {
+    clearTimeout(phaseTimer);
+    clearInterval(clockTimer);
+    phaseTimer = clockTimer = null;
+    bEl.classList.remove("in");
+    bEl.textContent = "Дыхание";
+    bStart.disabled = false;
+    bStart.textContent = "Начать";
+    bStop.disabled = true;
+  }
+
+  bStart.addEventListener("click", () => {
+    bStart.disabled = true;
+    bStart.textContent = "Идёт…";
+    bStop.disabled = false;
+    phase = 0;
+    elapsed = 0;
+    bEl.textContent = "Выдох";
+    cycle();
+    clockTimer = setInterval(() => {
+      elapsed++;
+      bTime.textContent = fmtClock(elapsed);
+    }, 1000);
+  });
+
+  bStop.addEventListener("click", stopBreath);
+
+  /* ---------- сортировка ---------- */
+  const SHADES = ["#E8DCC8", "#DCC9AC", "#C9B08A", "#B79A6E", "#9E8155", "#866A45", "#6E5537", "#57422A", "#40301E", "#2B2014"];
+  let grid = [];
+  let sel = -1;
+  let history = [];
+  const gEl = root.querySelector("#sortGrid");
+
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function drawSort() {
+    gEl.innerHTML = grid
+      .map(
+        (c, i) =>
+          `<button class="swatch${i === sel ? " sel" : ""}" type="button" data-i="${i}" style="background:${c}" aria-label="плитка ${
+            i + 1
+          }${i === sel ? ", выбрана" : ""}"></button>`
+      )
+      .join("");
+  }
+  gEl.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-i]");
+    if (!b) return;
+    const i = Number(b.dataset.i);
+    if (sel === -1) sel = i;
+    else if (sel === i) sel = -1;
+    else {
+      history.push([...grid]);
+      [grid[sel], grid[i]] = [grid[i], grid[sel]];
+      sel = -1;
+    }
+    drawSort();
+  });
+  root.querySelector("#sortUndo").onclick = () => {
+    if (!history.length) return;
+    grid = history.pop();
+    sel = -1;
+    drawSort();
+  };
+  root.querySelector("#sortNew").onclick = () => {
+    grid = shuffle([...SHADES]);
+    sel = -1;
+    history = [];
+    drawSort();
+  };
+  grid = shuffle([...SHADES]);
+  drawSort();
+
+  /* ---------- пять вещей ---------- */
+  const FIVE = [
+    "Что-то крупное и далёкое — стена, окно, шкаф.",
+    "Что-то тёплого цвета.",
+    "Что-то рядом с рукой.",
+    "Что-то с прямыми линиями.",
+    "Что-то, чего не замечали раньше."
+  ];
+  let fiveIdx = 0;
+  const fiveInfo = root.querySelector("#fiveInfo");
+  const drawFive = () => (fiveInfo.textContent = `Подсказка ${fiveIdx + 1} из ${FIVE.length}: ${FIVE[fiveIdx]}`);
+  root.querySelector("#fiveNext").onclick = () => {
+    fiveIdx = (fiveIdx + 1) % FIVE.length;
+    drawFive();
+  };
+  root.querySelector("#fiveReset").onclick = () => {
+    fiveIdx = 0;
+    drawFive();
+  };
+  drawFive();
+
+  return () => stopBreath();
+}
+
+
+/* ===== js/views/focus.js ===== */
+
+const PRESETS = [5, 10, 15, 25, 45];
+function focusView(root, params) {
+  const startMin = Number(params?.[0]);
+  const saved = Number(settings.data.lastTimer);
+  const initial = Number.isFinite(startMin) && startMin > 0 ? startMin : Number.isFinite(saved) && saved > 0 ? saved : 25;
+
+  let total = initial * 60;
+  let left = total;
+  let running = false;
+  let timer = null;
+  let endAt = 0;
+
+  root.innerHTML = `
+    ${pageHeader("Таймеры", "Обратный отсчёт для одной задачи. Остановиться можно в любой момент — это не провал.")}
+
+    <div class="timer-shell">
+      <div class="timer-card">
+        <div class="timer-big mono" id="clock">${fmtClock(left)}</div>
+        <div class="timer-cap" id="cap">Готово к запуску</div>
+        <div class="ring" id="ring" aria-hidden="true"></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn primary" id="start" type="button">Запустить</button>
+          <button class="btn" id="pause" type="button" disabled>Пауза</button>
+          <button class="btn ghost" id="reset" type="button">Сброс</button>
+        </div>
+        <div class="presets" role="group" aria-label="Длительность">
+          ${PRESETS.map((m) => `<button class="chip" type="button" data-min="${m}" aria-pressed="${m === initial}">${m} мин</button>`).join("")}
+        </div>
+        <p class="note" style="margin-top:14px">Конец таймера — это возможность остановиться, а не требование продолжать. Звук выключен.</p>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>Как это устроено</h3>
+          <p class="note">Таймер не считает «серии» и ничего не начисляет. Он нужен, чтобы у задачи был видимый конец. Отсчёт идёт по часам, поэтому не сбивается в фоновой вкладке.</p>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Быстрое дыхание</h3>
+          <p class="note">Если не хочется начинать сразу — одна минута на выдох.</p>
+          <div class="row tight"><a class="btn ghost" href="#/practices">Открыть практику</a></div>
+        </div>
+      </div>
+    </div>`;
+
+  const clock = root.querySelector("#clock");
+  const cap = root.querySelector("#cap");
+  const ring = root.querySelector("#ring");
+  const startBtn = root.querySelector("#start");
+  const pauseBtn = root.querySelector("#pause");
+  const resetBtn = root.querySelector("#reset");
+
+  function paint() {
+    clock.textContent = fmtClock(left);
+    const p = total ? ((total - left) / total) * 100 : 0;
+    ring.style.setProperty("--p", String(Math.min(100, Math.max(0, p))));
+    document.title = (running ? fmtClock(left) + " · " : "") + "Таймер — Тихо";
+  }
+
+  function stopLoop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    running = false;
+  }
+
+  function tick() {
+    left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    paint();
+    if (left <= 0) {
+      stopLoop();
+      startBtn.disabled = false;
+      startBtn.textContent = "Запустить";
+      pauseBtn.disabled = true;
+      cap.textContent = "Время вышло. Можно остановиться.";
+    }
+  }
+
+  function start() {
+    if (running) return;
+    if (left <= 0) left = total;
+    running = true;
+    endAt = Date.now() + left * 1000;
+    cap.textContent = "Идёт. Остановиться можно в любой момент";
+    startBtn.disabled = true;
+    pauseBtn.disabled = false;
+    timer = setInterval(tick, 250);
+    tick();
+  }
+
+  function pause() {
+    if (!running) return;
+    stopLoop();
+    startBtn.disabled = false;
+    startBtn.textContent = "Продолжить";
+    pauseBtn.disabled = true;
+    cap.textContent = "Пауза — это тоже часть работы";
+    paint();
+  }
+
+  function reset() {
+    stopLoop();
+    left = total;
+    paint();
+    cap.textContent = "Готово к запуску";
+    startBtn.disabled = false;
+    startBtn.textContent = "Запустить";
+    pauseBtn.disabled = true;
+  }
+
+  startBtn.onclick = start;
+  pauseBtn.onclick = pause;
+  resetBtn.onclick = reset;
+
+  root.querySelectorAll("[data-min]").forEach((b) =>
+    b.addEventListener("click", () => {
+      stopLoop();
+      const m = Number(b.dataset.min);
+      total = m * 60;
+      left = total;
+      settings.save({ lastTimer: m });
+      root.querySelectorAll("[data-min]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      cap.textContent = "Готово к запуску";
+      startBtn.disabled = false;
+      startBtn.textContent = "Запустить";
+      pauseBtn.disabled = true;
+      paint();
+    })
+  );
+
+  const onVisible = () => {
+    if (running && document.visibilityState === "visible") tick();
+  };
+  document.addEventListener("visibilitychange", onVisible);
+
+  paint();
+
+  return () => {
+    stopLoop();
+    document.removeEventListener("visibilitychange", onVisible);
+    document.title = "Тихо — компаньон";
+  };
+}
+
+
+/* ===== js/views/facts.js ===== */
+function factsView(root) {
+  root.innerHTML = `
+    ${pageHeader("Факты", "Каждый факт со ссылкой или пометкой «проверить». Источники проверяются перед публикацией репозитория.")}
+    <div class="grid g2">
+      ${facts
+        .map(
+          (f) => `
+        <div class="card">
+          <h2>${escapeHtml(f.t)}</h2>
+          <p>${escapeHtml(f.d)}</p>
+          ${f.src ? `<div class="caveat"><b>Источник:</b> ${escapeHtml(f.src)}</div>` : ""}
+        </div>`
+        )
+        .join("")}
+    </div>`;
+}
+
+
+/* ===== js/views/glossary.js ===== */
+function glossaryView(root) {
+  root.innerHTML = `
+    ${pageHeader(
+      "Словарь",
+      "Короткие пояснения к словам, которые встречаются в приложении и в разговорах о РАС и СДВГ. Это не диагностика и не замена консультации специалиста."
+    )}
+    <div class="chiprow" role="navigation" aria-label="Термины">
+      ${glossary
+        .map(
+          (g, i) =>
+            `<button class="chip" type="button" data-term="${i}">${escapeHtml(g.term)}</button>`
+        )
+        .join("")}
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      ${glossary
+        .map(
+          (g, i) => `
+        <div class="card" id="term-${i}">
+          <h2>${escapeHtml(g.term)}</h2>
+          <p class="note" style="margin:-2px 0 8px">${escapeHtml(g.full)}</p>
+          <p>${escapeHtml(g.def)}</p>
+          <div class="caveat"><b>Почему это важно:</b> ${escapeHtml(g.why)}</div>
+        </div>`
+        )
+        .join("")}
+    </div>
+    <p class="note" style="margin-top:16px">Если термин здесь описан неточно или звучит обидно — это повод исправить текст, а не привыкать к формулировке.</p>`;
+
+  root.querySelectorAll("[data-term]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const el = root.querySelector("#term-" + b.dataset.term);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.setAttribute("tabindex", "-1");
+      el.focus({ preventScroll: true });
+    })
+  );
+}
+
+
+/* ===== js/views/library.js ===== */
+function libraryView(root) {
+  root.innerHTML = `
+    ${pageHeader(
+      "Библиотека",
+      "Статьи, гайды и сообщества. Ссылки ведут на сторонние сайты и открываются в новой вкладке. Внешние сайты не принадлежат приложению и не проверяются автоматически — читайте с критикой."
+    )}
+    ${library
+      .map(
+        (sec) => `
+      <h2 class="sec-h">${escapeHtml(sec.sec)}</h2>
+      <div class="card">
+        ${sec.items
+          .map(
+            (i) => `
+          <div class="link-item">
+            <span class="t">${escapeHtml(i.t)}</span>
+            <span class="kind">→</span>
+            <span class="d">${escapeHtml(i.d)}<br><a href="${escapeHtml(i.u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(i.u)}</a></span>
+          </div>`
+          )
+          .join("")}
+      </div>`
+      )
+      .join("")}
+    <p class="note" style="margin-top:16px">Если ссылка не открывается — это не ошибка пользователя. Адреса перепроверяются перед каждым релизом; дата последней проверки: 29.11.2026.</p>`;
+}
+
+
+/* ===== js/views/help.js ===== */
+function helpView(root) {
+  const c = crisis.get();
+  const numBlock = c.n
+    ? `<div class="ok">Номер сохранён на этом устройстве. <a href="${crisis.tel()}">Позвонить: ${escapeHtml(c.n)}</a>${
+        c.l ? ` · <a href="${escapeHtml(c.l)}" target="_blank" rel="noopener noreferrer">официальный канал</a>` : ""
+      }</div>`
+    : `<div class="notset">Номер не заполнен. Это осознанная граница прототипа: приложение не подставляет номер само.</div>`;
+
+  root.innerHTML = `
+    ${pageHeader("Помощь", "Здесь описано, где заканчиваются возможности приложения.")}
+    <div class="grid g2">
+      <div class="card">
+        <h3>Что приложение не делает</h3>
+        <p>Не ставит диагноз и не оценивает «уровень» по тесту. Не заменяет психотерапию и консультацию специалиста. Не работает как кризисная линия и не оказывает экстренной помощи.</p>
+        <p>Не говорит, как «вести себя правильно» в общении, и не учит терпеть перегруз.</p>
+      </div>
+      <div class="card">
+        <h3>Если нужна живая помощь</h3>
+        <p>При остром состоянии, мыслях о причинении себе вреда или ощущении, что жизнь невыносима, — обратитесь к специалисту или в службу экстренной помощи своего региона.</p>
+        ${numBlock}
+        <div class="row tight"><a class="btn" href="#/settings">Ввести номер в настройках</a></div>
+      </div>
+      <div class="card">
+        <h3>Если вы специалист или близкий</h3>
+        <p>Приложение — вспомогательная среда для человека, которому уже поставлен диагноз или который его подозревает. Оно не ускоряет диагностику и не заменяет оценку специалиста.</p>
+      </div>
+      <div class="card">
+        <h3>Как пишутся тексты</h3>
+        <p>Без обещаний эффекта, без директив и без «дотерпи». У каждого совета есть строка «когда не подходит». Правила редактуры лежат в файле CONTRIBUTING.md репозитория.</p>
+        <div class="row tight"><a class="btn ghost" href="#/library">Источники и материалы</a></div>
+      </div>
+    </div>`;
+}
+
+
+/* ===== js/views/settings.js ===== */
+
+
+const PREFIX = "tiho:";
+
+function collectData() {
+  const dump = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || !k.startsWith(PREFIX)) continue;
+    try {
+      dump[k] = JSON.parse(localStorage.getItem(k));
+    } catch {
+      dump[k] = localStorage.getItem(k);
+    }
+  }
+  return dump;
+}
+function settingsView(root) {
+  const d = settings.data;
+  const c = crisis.get();
+
+  root.innerHTML = `
+    ${pageHeader("Настройки", "Сохраняются только в этом браузере.")}
+    <div class="card">
+      <div class="field">
+        <label>Размер текста</label>
+        <div class="seg" role="group" aria-label="Размер текста">
+          ${[
+            [14.5, "Мелкий"],
+            [16.5, "Обычный"],
+            [18, "Крупный"],
+            [20, "Крупнее"]
+          ]
+            .map(([v, l]) => `<button type="button" data-fs="${v}" aria-pressed="${d.fs === v}">${l}</button>`)
+            .join("")}
+        </div>
+      </div>
+      <div class="field">
+        <label>Тема</label>
+        <div class="seg" role="group" aria-label="Тема">
+          ${[
+            ["light", "Светлая"],
+            ["calm", "Тёплая"],
+            ["dark", "Тёмная"]
+          ]
+            .map(([v, l]) => `<button type="button" data-theme="${v}" aria-pressed="${d.theme === v}">${l}</button>`)
+            .join("")}
+        </div>
+      </div>
+      <div class="field">
+        <label>Контраст</label>
+        <div class="seg" role="group" aria-label="Контраст">
+          <button type="button" data-contrast="normal" aria-pressed="${d.contrast === "normal"}">Обычный</button>
+          <button type="button" data-contrast="high" aria-pressed="${d.contrast === "high"}">Высокий</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="sec-h">Приложение</h2>
+    <div class="card">
+      <p class="note" style="margin:0 0 10px">Установите на главный экран: приложение откроется без браузера, а «Сейчас перегруз» будет в одном движении.</p>
+      <div class="row tight"><button class="btn" id="installBtn" type="button" hidden>Установить</button></div>
+      <p class="note" id="installState" style="margin-top:8px"></p>
+    </div>
+
+    <h2 class="sec-h">Номер помощи</h2>
+    <div class="card">
+      <div class="field col">
+        <label for="cNum">Номер психологической помощи</label>
+        <input type="tel" id="cNum" inputmode="tel" autocomplete="off" placeholder="+7 …" value="${escapeHtml(c.n)}">
+        <p class="hint">Не заполняется автоматически. Берите номер только с официальной страницы службы вашего региона.</p>
+      </div>
+      <div class="field col">
+        <label for="cLink">Ссылка на официальный канал (если есть)</label>
+        <input type="text" id="cLink" autocomplete="off" placeholder="https://…" value="${escapeHtml(c.l)}">
+      </div>
+      <div id="cState"></div>
+    </div>
+
+    <h2 class="sec-h">Мой план на перегруз</h2>
+    <div class="card">
+      <label for="planText" style="display:block;font-weight:650;margin-bottom:6px">Что помогает именно вам</label>
+      <p class="hint" style="margin:0 0 8px">По одному пункту на строку, до четырёх. Это ваши слова, а не рекомендации приложения.</p>
+      <textarea id="planText" rows="4" maxlength="500" placeholder="наушники в сумке&#10;выйти на улицу на пять минут"></textarea>
+      <div class="row tight">
+        <button class="btn" id="planSave" type="button">Сохранить план</button>
+        <button class="btn ghost" id="planClear" type="button">Убрать</button>
+      </div>
+      <p class="note" id="planState"></p>
+    </div>
+
+    <h2 class="sec-h">Данные</h2>
+    <div class="card">
+      <p class="note">Записи, заметки к сценариям и настройки хранятся в localStorage этого браузера. Очистка данных сайта удалит и их.</p>
+      <div class="row tight">
+        <button class="btn ghost" type="button" id="exportData">Скачать копию (JSON)</button>
+        <button class="btn ghost" type="button" id="importBtn">Загрузить копию</button>
+        <button class="btn ghost" type="button" id="wipeData">Удалить все данные</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <p class="note" id="dataState"></p>
+    </div>
+
+    <div class="row">
+      <button class="btn" type="button" data-open-overload>Открыть «Сейчас перегруз»</button>
+    </div>`;
+
+  const num = root.querySelector("#cNum");
+  const link = root.querySelector("#cLink");
+  const cState = root.querySelector("#cState");
+
+  const saveCrisis = () => {
+    crisis.set(num.value, link.value);
+    const v = crisis.get();
+    cState.innerHTML = v.n
+      ? `<div class="ok">Сохранено на устройстве: ${escapeHtml(v.n)}</div>`
+      : `<div class="notset">Пока пусто — номер не хранится.</div>`;
+  };
+  num.addEventListener("change", saveCrisis);
+  link.addEventListener("change", saveCrisis);
+  if (c.n) cState.innerHTML = `<div class="ok">Сохранено на устройстве: ${escapeHtml(c.n)}</div>`;
+
+  const bindSeg = (attr, key, cast = String) => {
+    root.querySelectorAll(`[data-${attr}]`).forEach((b) =>
+      b.addEventListener("click", () => {
+        settings.save({ [key]: cast(b.dataset[attr]) });
+        root.querySelectorAll(`[data-${attr}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      })
+    );
+  };
+  bindSeg("fs", "fs", Number);
+  bindSeg("theme", "theme");
+  bindSeg("contrast", "contrast");
+
+  root.querySelector("[data-open-overload]").onclick = () => window.__tiho.openOverload();
+
+  const installBtn = root.querySelector("#installBtn");
+  const installState = root.querySelector("#installState");
+  const standalone =
+    window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+  const revealInstall = () => {
+    installBtn.hidden = false;
+    installState.textContent = "";
+  };
+
+  if (standalone) {
+    installState.textContent = "Уже открыто как установленное приложение.";
+  } else if (window.__tiho.canInstall()) {
+    revealInstall();
+  } else {
+    installState.textContent = "Если кнопки нет: в Safari — «Поделиться» → «На экран „Домой“»; в Chrome — меню → «Установить приложение».";
+  }
+
+  window.addEventListener("installable", revealInstall);
+  installBtn.onclick = async () => {
+    const ok = await window.__tiho.install();
+    if (ok) {
+      installBtn.hidden = true;
+      installState.textContent = "Готово. Ищите иконку на главном экране.";
+    }
+  };
+
+  const planText = root.querySelector("#planText");
+  const planState = root.querySelector("#planState");
+  planText.value = storage.get("plan", []).join("\n");
+  planState.textContent = planText.value ? "План сохранён на этом устройстве." : "";
+
+  root.querySelector("#planSave").onclick = () => {
+    const lines = planText.value
+      .split(/\n+/)
+      .map((x) => x.trim())
+      .filter(Boolean)
+      .slice(0, 4);
+    if (lines.length) {
+      storage.set("plan", lines);
+      planText.value = lines.join("\n");
+      planState.textContent = "Сохранено. План появится последним шагом в режиме перегруза.";
+    } else {
+      storage.remove("plan");
+      planState.textContent = "Пусто — план не показывается.";
+    }
+  };
+
+  root.querySelector("#planClear").onclick = () => {
+    storage.remove("plan");
+    planText.value = "";
+    planState.textContent = "План убран.";
+  };
+
+  const dataState = root.querySelector("#dataState");
+
+  root.querySelector("#exportData").onclick = () => {
+    const blob = new Blob([JSON.stringify(collectData(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "tiho-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    dataState.textContent = "Файл копии скачан.";
+  };
+
+  const file = root.querySelector("#importFile");
+  root.querySelector("#importBtn").onclick = () => file.click();
+
+  file.addEventListener("change", async () => {
+    const f = file.files?.[0];
+    if (!f) return;
+    try {
+      const text = await f.text();
+      const data = JSON.parse(text);
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("формат");
+      const keys = Object.keys(data).filter((k) => k.startsWith(PREFIX));
+      if (!keys.length) throw new Error("нет данных Тихо");
+      const ok = confirm(`Найдено записей: ${keys.length}. Заменить текущие данные этими?`);
+      if (!ok) {
+        file.value = "";
+        return;
+      }
+      keys.forEach((k) => localStorage.setItem(k, JSON.stringify(data[k])));
+      dataState.textContent = "Данные загружены. Перезагружаю…";
+      setTimeout(() => location.reload(), 700);
+    } catch (err) {
+      dataState.textContent = "Не удалось прочитать файл: это не резервная копия Тихо.";
+      notice("Импорт не выполнен: файл не подходит.", "alarm");
+    } finally {
+      file.value = "";
+    }
+  });
+
+  root.querySelector("#wipeData").onclick = () => {
+    if (!confirm("Удалить все записи, заметки и настройки этого браузера? Вернуть их будет нельзя.")) return;
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX)) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+    dataState.textContent = "Данные удалены.";
+    setTimeout(() => location.reload(), 700);
+  };
+
+}
+
+
+/* ===== js/main.js ===== */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------- установка приложения ---------- */
+let deferredPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  window.dispatchEvent(new CustomEvent("installable"));
+});
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+});
+
+async function installApp() {
+  if (!deferredPrompt) return false;
+  deferredPrompt.prompt();
+  try {
+    await deferredPrompt.userChoice;
+  } catch {
+    /* пользователь мог закрыть диалог */
+  }
+  deferredPrompt = null;
+  return true;
+}
+
+/* ---------- публичный интерфейс для видов ---------- */
+window.__tiho = {
+  storage,
+  settings,
+  crisis,
+  escapeHtml,
+  notice,
+  openOverload: () => openOverload(),
+  canInstall: () => !!deferredPrompt,
+  install: () => installApp()
+};
+
+settings.apply();
+
+/* ---------- навигация из одного словаря ---------- */
+const navEl = document.querySelector("#nav");
+navEl.innerHTML = ui.nav
+  .map((i) => `<a class="nav-i" href="#/${i.path}"><span class="nav-d"></span><span>${escapeHtml(i.label)}</span></a>`)
+  .join("");
+
+/* ---------- маршруты ---------- */
+router.register("home", homeView);
+router.register("scenarios", scenariosView);
+router.register("scenarios-item", (root, params) => scenarioView(root, params));
+router.register("tips", tipsView);
+router.register("phrases", phrasesView);
+router.register("anxiety", anxietyView);
+router.register("adhd", adhdView);
+router.register("focus", focusView);
+router.register("practices", practicesView);
+router.register("journal", journalView);
+router.register("state", stateView);
+router.register("facts", factsView);
+router.register("glossary", glossaryView);
+router.register("library", libraryView);
+router.register("help", helpView);
+router.register("settings", settingsView);
+
+/* ---------- кнопки «назад» и перегруза ---------- */
+document.addEventListener("click", (e) => {
+  const back = e.target.closest("[data-back]");
+  if (back) router.go(back.dataset.back);
+  const ov = e.target.closest("[data-open-overload]");
+  if (ov) openOverload();
+});
+
+/* ---------- мобильное меню ---------- */
+const side = document.querySelector("#side");
+const scrim = document.querySelector("#scrim");
+const menuBtn = document.querySelector("#menuBtn");
+
+function setMenu(open) {
+  side.classList.toggle("open", open);
+  scrim.hidden = !open;
+  menuBtn.setAttribute("aria-expanded", String(open));
+  if (open) side.querySelector(".nav-i")?.focus();
+}
+menuBtn.addEventListener("click", () => setMenu(!side.classList.contains("open")));
+scrim.addEventListener("click", () => setMenu(false));
+const maybeOpenOverload = () => {
+  if (location.hash.endsWith("/overload") && document.querySelector("#overload").hidden) openOverload();
+};
+router.onNavigate = () => {
+  setMenu(false);
+  maybeOpenOverload();
+};
+
+/* ---------- тема ---------- */
+document.querySelector("#themeBtn").addEventListener("click", () => {
+  const order = ["light", "calm", "dark"];
+  const next = order[(order.indexOf(settings.data.theme) + 1) % order.length];
+  settings.save({ theme: next });
+});
+
+/* ---------- поиск ---------- */
+const searchModal = document.querySelector("#search");
+const searchInput = document.querySelector("#searchInput");
+const searchList = document.querySelector("#searchResults");
+const searchBtn = document.querySelector("#searchBtn");
+let searchUntrap = null;
+
+function openSearch() {
+  searchModal.hidden = false;
+  document.body.style.overflow = "hidden";
+  searchInput.value = "";
+  drawResults("");
+  searchUntrap = trapFocus(searchModal);
+  searchInput.focus();
+}
+function closeSearch() {
+  searchModal.hidden = true;
+  document.body.style.overflow = "";
+  if (searchUntrap) searchUntrap();
+  searchUntrap = null;
+  searchBtn.focus();
+}
+function drawResults(q) {
+  if (q.trim().length < 2) {
+    searchList.innerHTML = `<p class="note" style="padding:6px 2px">${escapeHtml(ui.search.hint)}</p>`;
+    return;
+  }
+  const res = search(q);
+  if (!res.length) {
+    searchList.innerHTML = `<p class="note" style="padding:6px 2px">${escapeHtml(ui.search.empty)}</p>`;
+    return;
+  }
+  searchList.innerHTML = res
+    .map(
+      (r, i) => `
+      <a class="s-item${i === 0 ? " active" : ""}" href="${escapeHtml(r.href)}"${
+        r.external ? ' target="_blank" rel="noopener noreferrer"' : ""
+      }>
+        <span class="s-sec">${escapeHtml(ui.search.sections[r.sec] || r.sec)}</span>
+        <span class="s-title">${escapeHtml(r.title)}</span>
+        <span class="s-text">${escapeHtml(r.text.slice(0, 140))}</span>
+      </a>`
+    )
+    .join("");
+}
+searchBtn.addEventListener("click", openSearch);
+searchInput.addEventListener("input", () => drawResults(searchInput.value));
+searchModal.addEventListener("click", (e) => {
+  if (e.target === searchModal) closeSearch();
+});
+searchList.addEventListener("click", () => closeSearch());
+
+function activeResult() {
+  return searchList.querySelector(".s-item.active") || searchList.querySelector(".s-item");
+}
+
+function moveActive(delta) {
+  const items = [...searchList.querySelectorAll(".s-item")];
+  if (!items.length) return;
+  let i = items.findIndex((el) => el.classList.contains("active"));
+  if (i === -1) i = delta > 0 ? -1 : 0;
+  i = (i + delta + items.length) % items.length;
+  items.forEach((el, j) => el.classList.toggle("active", j === i));
+  items[i].scrollIntoView({ block: "nearest" });
+}
+
+searchList.addEventListener("mouseover", (e) => {
+  const a = e.target.closest(".s-item");
+  if (!a) return;
+  searchList.querySelectorAll(".s-item").forEach((el) => el.classList.toggle("active", el === a));
+});
+
+document.addEventListener("keydown", (e) => {
+  const isSearchKey = (e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey);
+  if (isSearchKey) {
+    e.preventDefault();
+    searchModal.hidden ? openSearch() : closeSearch();
+    return;
+  }
+  if (searchModal.hidden) return;
+  if (e.key === "Escape") closeSearch();
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    moveActive(1);
+  }
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+    moveActive(-1);
+  }
+  if (e.key === "Enter") {
+    const target = activeResult();
+    if (target) {
+      closeSearch();
+      if (target.target === "_blank") window.open(target.href, "_blank", "noopener");
+      else location.hash = target.getAttribute("href");
+    }
+  }
+});
+
+/* ---------- перегруз ---------- */
+const ov = document.querySelector("#overload");
+const ovAction = document.querySelector("#ovAction");
+const ovStepNum = document.querySelector("#ovStepNum");
+const ovLead = document.querySelector("#ovLead");
+const ovDone = document.querySelector("#ovDone");
+const ovSkip = document.querySelector("#ovSkip");
+let ovIdx = 0;
+let ovFinished = false;
+let ovSteps = [...ui.overload.steps];
+
+function buildOvSteps() {
+  const plan = storage.get("plan", []).filter((x) => typeof x === "string" && x.trim()).slice(0, 4);
+  const steps = [...ui.overload.steps];
+  if (plan.length) steps.push({ plan });
+  return steps;
+}
+
+function drawOv() {
+  const step = ovSteps[ovIdx];
+  if (typeof step === "string") {
+    ovAction.textContent = step;
+  } else {
+    ovAction.innerHTML =
+      '<span class="ov-plan-h">Из вашего плана</span><ul class="ov-plan">' +
+      step.plan.map((p) => `<li>${escapeHtml(p)}</li>`).join("") +
+      "</ul>";
+  }
+  ovStepNum.textContent = ui.overload.step(ovIdx + 1, ovSteps.length);
+  document.querySelectorAll("#ovDots i").forEach((d, i) => d.classList.toggle("on", i === ovIdx));
+  ovFinished = false;
+  ovDone.textContent = ui.overload.done;
+  ovSkip.textContent = ui.overload.skip;
+  ovSkip.hidden = false;
+  ovLead.innerHTML = ui.overload.lead;
+}
+
+function finishOv() {
+  ovFinished = true;
+  ovLead.textContent = ui.overload.finishedLead;
+  ovAction.textContent = ui.overload.finishedAction;
+  ovStepNum.textContent = ui.overload.finishedStep;
+  ovDone.textContent = ui.overload.again;
+  ovSkip.hidden = true;
+  document.querySelectorAll("#ovDots i").forEach((d) => d.classList.remove("on"));
+}
+
+let ovUntrap = null;
+
+function openOverload() {
+  ovSteps = buildOvSteps();
+  ovIdx = 0;
+  drawOv();
+  ov.hidden = false;
+  document.body.style.overflow = "hidden";
+  ovUntrap = trapFocus(ov);
+  ovDone.focus();
+}
+
+function closeOverload() {
+  ov.hidden = true;
+  document.body.style.overflow = "";
+  if (ovUntrap) ovUntrap();
+  ovUntrap = null;
+  document.querySelector("#overloadBtn")?.focus();
+}
+
+/* ---------- предложение заполнить план при первом запуске ---------- */
+const intro = document.querySelector("#planIntro");
+const introPlan = document.querySelector("#introPlan");
+const introState = document.querySelector("#introState");
+let introUntrap = null;
+
+function closeIntro() {
+  intro.hidden = true;
+  document.body.style.overflow = "";
+  if (introUntrap) introUntrap();
+  introUntrap = null;
+  document.querySelector("#main").focus({ preventScroll: true });
+}
+
+function maybeShowIntro() {
+  const plan = storage.get("plan", []);
+  if (plan.length || storage.get("planPromptSeen", false)) return;
+  if (!document.querySelector("#overload").hidden) return;
+  intro.hidden = false;
+  document.body.style.overflow = "hidden";
+  introUntrap = trapFocus(intro);
+  introPlan.focus();
+}
+
+document.querySelector("#introSave").addEventListener("click", () => {
+  const lines = introPlan.value
+    .split(/\n+/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .slice(0, 4);
+  if (!lines.length) {
+    introState.textContent = "Добавьте хотя бы одну строку или нажмите «Пропустить».";
+    return;
+  }
+  storage.set("plan", lines);
+  storage.set("planPromptSeen", true);
+  closeIntro();
+  notice("План сохранён. Он появится последним шагом в режиме перегруза.");
+});
+
+document.querySelector("#introSkip").addEventListener("click", () => {
+  storage.set("planPromptSeen", true);
+  closeIntro();
+});
+
+document.querySelector("#overloadBtn").addEventListener("click", openOverload);
+document.querySelector("#overloadBtn2").addEventListener("click", openOverload);
+
+ovDone.addEventListener("click", () => {
+  if (ovFinished) {
+    ovSteps = buildOvSteps();
+    ovIdx = 0;
+    drawOv();
+    return;
+  }
+  if (ovIdx < ovSteps.length - 1) {
+    ovIdx++;
+    drawOv();
+  } else {
+    finishOv();
+  }
+});
+
+ovSkip.addEventListener("click", () => {
+  if (ovIdx < ovSteps.length - 1) {
+    ovIdx++;
+    drawOv();
+  } else {
+    finishOv();
+  }
+});
+
+document.querySelector("#ovExit").addEventListener("click", () => {
+  closeOverload();
+  router.go("home");
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !ov.hidden) closeOverload();
+  if (e.key === "Escape" && side.classList.contains("open")) setMenu(false);
+});
+
+/* ---------- верхняя панель при скролле ---------- */
+const topbar = document.querySelector(".topbar");
+window.addEventListener("scroll", () => topbar.classList.toggle("stuck", window.scrollY > 4), { passive: true });
+
+/* ---------- состояние хранилища ---------- */
+const storageNote = document.querySelector("#storageNote");
+if (!storage.available()) {
+  storageNote.textContent = ui.footer.storageBad;
+  storageNote.style.color = "var(--alarm)";
+} else {
+  storageNote.textContent = ui.footer.storageOk;
+}
+document.querySelector("#footNote").textContent = ui.footer.note;
+
+window.addEventListener("storage-full", () => notice(ui.footer.storageFull, "alarm"));
+
+/* ---------- офлайн-режим ---------- */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {
+      /* офлайн-режим не критичен: приложение работает и без него */
+    });
+  });
+}
+
+router.start();
+maybeOpenOverload();
+if (document.querySelector("#overload").hidden) maybeShowIntro();
+
+})();
+</script>
+<script>
+  /* Модульная версия работает только через локальный сервер: браузеры
+     блокируют ES-модули на file://. Если через секунду экран пуст — объясняем. */
+  setTimeout(function () {
+    var main = document.getElementById("main");
+    if (!main || main.children.length > 0) return;
+    main.innerHTML =
+      '<div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;max-width:620px">' +
+      "<h1 style='font-size:24px;margin-bottom:10px'>Нужен локальный сервер</h1>" +
+      "<p style='margin-bottom:10px'>Браузер не загружает ES-модули со схемы <code>file://</code>, поэтому модульная версия открывается только через сервер.</p>" +
+      "<p style='margin-bottom:10px'>Запустите в папке проекта:</p>" +
+      "<pre style='background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:14px'>python3 -m http.server 8000</pre>" +
+      "<p style='margin:10px 0 0'>и откройте <code>http://localhost:8000</code>. Либо откройте готовый файл <b>tiho.html</b> — он работает двойным щелчком.</p>" +
+      "</div>";
+  }, 1200);
+</script>
+</body>
+</html>
