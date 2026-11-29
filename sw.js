@@ -1,6 +1,6 @@
 /* Офлайн-режим: приложение целиком статическое, поэтому кэшируем оболочку.
    Стратегия — cache-first для своих файлов, сеть только при промахе. */
-const VERSION = "tiho-v7";
+const VERSION = "tiho-v8";
 const SHELL = [
   "./",
   "./index.html",
@@ -40,7 +40,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(VERSION)
-      .then((cache) => cache.addAll(SHELL))
+      .then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" }))))
       .then(() => self.skipWaiting())
   );
 });
