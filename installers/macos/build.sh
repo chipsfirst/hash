@@ -49,8 +49,8 @@ hdiutil create \
   -srcfolder "$DMG_ROOT" \
   -ov \
   -format UDZO \
-  "$DIST/Tiho-1.0.0.dmg" >/dev/null
+  "$DIST/Tiho-1.1.0.dmg" >/dev/null
 
 echo "App: $APP"
-echo "DMG: $DIST/Tiho-1.0.0.dmg"
-ls -lh "$DIST/Tiho-1.0.0.dmg"
+echo "DMG: $DIST/Tiho-1.1.0.dmg"
+ls -lh "$DIST/Tiho-1.1.0.dmg"

@@ -1,21 +1,31 @@
 import { pageHeader, escapeHtml } from "../core.js";
-import { articles } from "../content/articles.js";
+import { articles, topics } from "../content/articles.js";
 
-export function articlesView(root) {
-  root.innerHTML = `
-    ${pageHeader("Статьи", "Короткие тексты о сенсорике, маскинге, шатдауне и общении. Это не диагностика и не замена специалисту.")}
-    <div class="grid g2">
-      ${articles
-        .map(
-          (a) => `
+function card(a) {
+  return `
         <article class="card">
           <h2>${escapeHtml(a.title)}</h2>
           <p>${escapeHtml(a.intro)}</p>
           <div class="row tight"><a class="btn ghost" href="#/articles/${a.id}">Читать</a></div>
-        </article>`
-        )
-        .join("")}
+        </article>
     </div>`;
+}
+
+export function articlesView(root) {
+  const groups = topics
+    .map((topic) => [topic, articles.filter((a) => a.topic === topic)])
+    .filter(([, list]) => list.length);
+
+  root.innerHTML = `
+    ${pageHeader("Статьи", "Короткие тексты о сенсорике, маскинге, шатдауне и общении. Это не диагностика и не замена специалисту.")}
+    ${groups
+      .map(
+        ([topic, list]) => `
+      <h2 class="sec-h">${escapeHtml(topic)}</h2>
+      <div class="grid g2">${list.map(card).join("")}
+      </div>`
+      )
+      .join("")}`;
 }
 
 export function articleView(root, [id]) {
@@ -25,8 +35,10 @@ export function articleView(root, [id]) {
     return;
   }
   root.innerHTML = `
+    <div class="article-page">
     ${pageHeader(a.title, escapeHtml(a.intro), "articles")}
     <article class="card article-body">
+      <p class="note article-topic">${escapeHtml(a.topic)}</p>
       ${a.body.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
       <p class="note article-boundary">Это образовательный текст, не диагностика и не замена специалисту.</p>
       ${
@@ -39,5 +51,6 @@ export function articleView(root, [id]) {
               .join("")}</ul></div>`
           : ""
       }
-    </article>`;
+    </article>
+    </div>`;
 }

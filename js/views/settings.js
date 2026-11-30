@@ -226,7 +226,7 @@ export function settingsView(root) {
       settings.save({ homeTiles: next });
       homeSlots.forEach((s, i) => (s.value = next[i]));
       homeTilesState.textContent = next.some((p, i) => p !== raw[i])
-        ? "Повторы заменены — сохранены четыре разные плитки."
+        ? "Повторяющиеся плитки заменены — сохранены четыре разные."
         : "Сохранено.";
     })
   );
@@ -274,7 +274,7 @@ export function settingsView(root) {
     if (lines.length) {
       storage.set("plan", lines);
       planText.value = lines.join("\n");
-      planState.textContent = "Сохранено. План появится последним шагом в режиме перегруза.";
+      planState.textContent = "Сохранено. План появится последним шагом в режиме «Сейчас перегруз».";
     } else {
       storage.remove("plan");
       planState.textContent = "Пусто — план не показывается.";
@@ -296,7 +296,7 @@ export function settingsView(root) {
     a.download = "tiho-backup-" + new Date().toISOString().slice(0, 10) + ".json";
     a.click();
     URL.revokeObjectURL(a.href);
-    dataState.textContent = "Файл копии скачан. В нём есть ваши записи и номер — храните его как личные данные.";
+    dataState.textContent = "Файл резервной копии скачан. В нём есть ваши записи и номер — храните его как личные данные.";
   };
 
   const file = root.querySelector("#importFile");

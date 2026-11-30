@@ -3,7 +3,7 @@ import { facts } from "../content/facts.js";
 
 export function factsView(root) {
   root.innerHTML = `
-    ${pageHeader("Факты", "Каждый факт со ссылкой на источник. Ссылки проверены 29.11.2026.")}
+    ${pageHeader("Факты", "Каждый факт со ссылкой на источник. Ссылки проверены 30.11.2026.")}
     <div class="grid g2">
       ${facts
         .map(

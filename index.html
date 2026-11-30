@@ -62,7 +62,7 @@
 <div class="modal" id="search" hidden role="dialog" aria-modal="true" aria-labelledby="searchLabel">
   <div class="modal-box">
     <h2 id="searchLabel" class="sr-only">Поиск</h2>
-    <input type="text" id="searchInput" placeholder="Поиск по советам, сценариям, фразам" autocomplete="off" aria-label="Поиск" role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
+    <input type="text" id="searchInput" placeholder="Поиск: советы, статьи, фразы" autocomplete="off" aria-label="Поиск" role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
     <div id="searchResults" class="s-list" role="listbox" aria-label="Результаты поиска"></div>
     <p class="modal-foot"><kbd>Esc</kbd> — закрыть · <kbd>Enter</kbd> — открыть первое</p>
   </div>
@@ -70,8 +70,8 @@
 
 <div class="modal" id="planIntro" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <div class="modal-box intro-box">
-    <h2 id="introTitle">Что помогает вам, когда становится слишком много?</h2>
-    <p class="intro-sub">Эти строки появятся последним шагом в режиме перегруза. Можно пропустить и заполнить позже в настройках.</p>
+    <h2 id="introTitle">Что помогает вам, когда шума, людей и дел становится слишком много?</h2>
+    <p class="intro-sub">Эти строки появятся последним шагом в режиме «Сейчас перегруз». Можно пропустить и заполнить позже в настройках.</p>
     <p class="note intro-crisis">Это не терапия и не кризисная линия. Если есть мысли о самоповреждении — <a href="#/crisis" id="introCrisis">срочная помощь</a>.</p>
     <label for="introPlan" class="sr-only">План на перегруз</label>
     <textarea id="introPlan" rows="4" maxlength="500" placeholder="наушники в сумке&#10;выйти на улицу на пять минут"></textarea>
@@ -85,12 +85,12 @@
 
 <div class="overload" id="overload" role="dialog" aria-modal="true" aria-labelledby="ovLead" hidden>
   <div class="ov-inner">
-    <p class="lead" id="ovLead">Сейчас слишком много.<br>Давайте по одному действию.</p>
+    <p class="lead" id="ovLead">Слишком много шума, света и людей.<br>Давайте по одному действию.</p>
     <button class="link-btn ov-crisis" id="ovCrisis" type="button">Если есть мысли о самоповреждении — срочная помощь</button>
     <p class="step-num" id="ovStepNum">шаг 1 из 3</p>
     <p class="action" id="ovAction"></p>
     <div class="ov-btns">
-      <button class="btn big primary" id="ovDone" type="button">Сделал</button>
+      <button class="btn big primary" id="ovDone" type="button">Готово</button>
       <button class="btn big ghost" id="ovSkip" type="button">Пропустить шаг</button>
     </div>
     <div class="dots" id="ovDots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>

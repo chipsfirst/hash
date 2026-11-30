@@ -19,11 +19,13 @@ html[data-theme="dark"][data-contrast="high"]{
 }
 
 *{box-sizing:border-box}
+main p,main li{text-align:justify;hyphens:manual;text-wrap:pretty}
+main .note,main .step-num,main .action,main .lead,main .ov-crisis{text-align:left}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--bg); color:var(--ink);
-  font-family:-apple-system,"Segoe UI","Noto Sans","DejaVu Sans",Arial,sans-serif;
-  font-size:var(--fs); line-height:1.55; -webkit-font-smoothing:antialiased;
+  font-family:"Avenir Next","Segoe UI Variable Text","Segoe UI","Noto Sans",system-ui,sans-serif;
+  font-size:var(--fs); line-height:1.62; letter-spacing:.002em; -webkit-font-smoothing:antialiased;
 }
 .mono{font-family:"SF Mono",ui-monospace,Consolas,"DejaVu Sans Mono",monospace;font-variant-numeric:tabular-nums}
 a{color:var(--accent); text-underline-offset:2px}
@@ -94,7 +96,7 @@ html[data-theme="dark"] .overload-btn{background:var(--accent);color:#111815}
 
 /* ---------- карточки/сетки ---------- */
 .grid{display:grid;gap:12px}
-.g2{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.g2{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
 .g3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
 .card h2{font-size:calc(16.5px * var(--text-scale));font-weight:650;line-height:1.35;margin-bottom:6px}
@@ -377,7 +379,10 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:calc(11px * 
 .support-sec h3{font-size:calc(14px * var(--text-scale));color:var(--muted);font-weight:600;margin-bottom:4px}
 .support-sec p{white-space:pre-wrap;font-size:calc(15px * var(--text-scale));margin:0}
 .support-sec p.is-empty{color:var(--muted);font-style:italic}
-.article-body p{font-size:calc(16px * var(--text-scale));line-height:1.7;margin:0 0 14px;max-width:70ch}
+.article-page{max-width:860px;margin:0 auto}
+.article-body p{font-size:calc(16.3px * var(--text-scale));line-height:1.78;margin:0 0 14px;max-width:none}
+.article-topic{text-transform:uppercase;letter-spacing:.12em;font-size:calc(11.5px * var(--text-scale));color:var(--accent);font-weight:700}
+.article-body .article-topic{margin:0 0 14px}
 .article-boundary{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
 .article-src{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:calc(13.5px * var(--text-scale))}
 .article-src ul{margin:6px 0 0;padding-left:18px}
