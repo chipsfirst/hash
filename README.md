@@ -48,7 +48,7 @@ python3 build.py     # соберёт tiho.html из модулей
 **macOS** (нужны Command Line Tools и `swiftc`):
 
 ```bash
-bash installers/macos/build.sh      # installers/macos/dist/Tiho-1.1.0.dmg
+bash installers/macos/build.sh      # installers/macos/dist/Tiho-1.1.1.dmg
 ```
 
 Приложение на Swift/WebKit поднимает локальный сервер на `127.0.0.1:47831`, чтобы работали localStorage и service worker. Сборка ad-hoc, без Developer ID: при первом запуске — правый клик по «Тихо» → «Открыть». Требуется macOS 12+.
@@ -56,7 +56,7 @@ bash installers/macos/build.sh      # installers/macos/dist/Tiho-1.1.0.dmg
 **Windows** (нужны `go` и `makensis` из NSIS):
 
 ```bash
-bash installers/windows/build.sh    # installers/windows/build/Tiho-Setup-1.1.0.exe
+bash installers/windows/build.sh    # installers/windows/build/Tiho-Setup-1.1.1.exe
 ```
 
 Лаунчер на Go открывает `tiho.html` в Edge в режиме приложения (`--app`); Edge/WebView2 входят в Windows 10/11. Установка идёт в профиль пользователя (`%LOCALAPPDATA%\Programs\Tiho`), права администратора не нужны. Если `makensis` не найден, скрипт всё равно соберёт `Tiho.exe` — его можно запускать без установки. Homebrew на Intel-маках `nsis` из бинарника не выдаёт, там проще взять официальный `makensis` с nsis.sourceforge.net.

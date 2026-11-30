@@ -38,8 +38,8 @@ if command -v makensis >/dev/null 2>&1; then
     cd "$BUILD"
     makensis tiho.nsi
   )
-  mv "$BUILD/Tiho-Setup-1.1.0.exe" "$DIST/"
-  echo "Installer: $DIST/Tiho-Setup-1.1.0.exe"
+  mv "$BUILD/Tiho-Setup-1.1.1.exe" "$DIST/"
+  echo "Installer: $DIST/Tiho-Setup-1.1.1.exe"
 else
   echo "makensis не найден: Tiho.exe собран, установщик пока не создан"
 fi

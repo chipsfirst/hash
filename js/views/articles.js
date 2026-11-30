@@ -7,8 +7,7 @@ function card(a) {
           <h2>${escapeHtml(a.title)}</h2>
           <p>${escapeHtml(a.intro)}</p>
           <div class="row tight"><a class="btn ghost" href="#/articles/${a.id}">Читать</a></div>
-        </article>
-    </div>`;
+        </article>`;
 }
 
 export function articlesView(root) {
