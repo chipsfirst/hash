@@ -19,6 +19,7 @@ export const library = [
     items: [
       { t: "Autism Europe", d: "Европейская ассоциация; материалы для взрослых с РАС и их близких.", u: "https://www.autismeurope.org/" },
       { t: "National Autistic Society", d: "Крупный британский ресурс: практические статьи, гайды по жизни с РАС.", u: "https://www.autism.org.uk/" },
+      { t: "Auticate with Chris & Debby", d: "Видеоканал Криса и Дебби: маскинг, шатдауны, энергия, отношения; опыт изнутри и материалы для близких (английский).", u: "https://www.youtube.com/@Auticate" },
       { t: "The Transmitter — Spectrum", d: "Журналистика и исследования об аутизме; статьи для неспециалистов (ранее Spectrum News).", u: "https://www.thetransmitter.org/spectrum/" }
     ]
   },

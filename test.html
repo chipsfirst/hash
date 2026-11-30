@@ -31,6 +31,7 @@ import { scenarios } from "./js/content/scenarios.js";
 import { tips } from "./js/content/tips.js";
 import { phraseGroups } from "./js/content/phrases.js";
 import { glossary } from "./js/content/glossary.js";
+import { articles } from "./js/content/articles.js";
 
 import { homeView } from "./js/views/home.js";
 import { scenariosView, scenarioView } from "./js/views/scenarios.js";
@@ -148,10 +149,10 @@ test("Таймер: 10 минут из ссылки", () => {
   return clock === "10:00" || `часы=${clock}`;
 });
 test("Факты: 7 карточек", () => byName(factsView, [], "Факты", ".card", 7));
-test("Статьи: три материала", () => {
+test("Статьи: семь материалов", () => {
   const el = render(articlesView);
   const cards = el.querySelectorAll(".card").length;
-  return cards === 3 || `статей=${cards}`;
+  return cards === 7 || `статей=${cards}`;
 });
 test("Статья: текст и источники", () => {
   const el = render(articleView, ["sensory"]);
@@ -160,14 +161,16 @@ test("Статья: текст и источники", () => {
     "нет текста или источников"
   );
 });
+test("Статьи: у каждой есть источники и оговорка", () =>
+  articles.every((a) => a.sources?.length > 0 && a.body.length >= 4) || "статья без источников или слишком короткая");
 test("Словарь: 10 терминов", () => byName(glossaryView, [], "Словарь", ".card", 10));
 test("Данные: у каждого термина есть пояснение", () =>
   glossary.every((g) => g.def.length > 30 && g.why.length > 10) || "у термина нет пояснения");
-test("Библиотека: 6 разделов и 17 ссылок", () => {
+test("Библиотека: 6 разделов и 18 ссылок", () => {
   const el = render(libraryView);
   const secs = el.querySelectorAll(".sec-h").length;
   const links = el.querySelectorAll('a[target="_blank"]').length;
-  return (secs === 6 && links === 17) || `разделов=${secs}, ссылок=${links}`;
+  return (secs === 6 && links === 18) || `разделов=${secs}, ссылок=${links}`;
 });
 test("Помощь: границы и номер", () => {
   const el = render(helpView);

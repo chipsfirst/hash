@@ -3,7 +3,7 @@ import { articles } from "../content/articles.js";
 
 export function articlesView(root) {
   root.innerHTML = `
-    ${pageHeader("Статьи", "Короткие тексты о сенсорике, маскинге и тревоге. Это не диагностика и не замена специалисту.")}
+    ${pageHeader("Статьи", "Короткие тексты о сенсорике, маскинге, шатдауне и общении. Это не диагностика и не замена специалисту.")}
     <div class="grid g2">
       ${articles
         .map(

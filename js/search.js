@@ -4,6 +4,7 @@ import { facts } from "./content/facts.js";
 import { glossary } from "./content/glossary.js";
 import { library } from "./content/library.js";
 import { phraseGroups } from "./content/phrases.js";
+import { articles } from "./content/articles.js";
 
 function norm(s) {
   return String(s).toLowerCase().replace(/ё/g, "е").trim();
@@ -40,6 +41,10 @@ export function buildIndex() {
     sec.items.forEach((i) =>
       items.push({ sec: "Библиотека", title: i.t, text: i.d, href: i.u, external: true })
     )
+  );
+
+  articles.forEach((a) =>
+    items.push({ sec: "Статьи", title: a.title, text: a.intro + " " + a.body.join(" "), href: "#/articles/" + a.id })
   );
 
   phraseGroups.forEach((g) =>
