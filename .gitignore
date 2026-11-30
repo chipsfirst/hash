@@ -9,3 +9,7 @@ __pycache__/
 .vscode/
 .idea/
 *.swp
+
+installers/macos/build/
+installers/macos/dist/
+installers/windows/build/
