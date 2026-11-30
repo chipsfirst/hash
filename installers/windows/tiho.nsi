@@ -4,10 +4,10 @@ Unicode true
 !include "LogicLib.nsh"
 
 !define APPNAME "Тихо"
-!define APPVERSION "1.1.1"
+!define APPVERSION "1.1.2"
 
 Name "${APPNAME}"
-OutFile "Tiho-Setup-1.1.1.exe"
+OutFile "Tiho-Setup-1.1.2.exe"
 InstallDir "$LOCALAPPDATA\Programs\Tiho"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -25,7 +25,7 @@ BrandingText "Тихо — компаньон"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Russian"
 
-VIProductVersion "1.1.1.0"
+VIProductVersion "1.1.2.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "FileDescription" "Тихо — компаньон"
 VIAddVersionKey "FileVersion" "${APPVERSION}"

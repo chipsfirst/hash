@@ -64,7 +64,16 @@ settings.apply();
 const SIMPLE_HIDE = new Set(["anxiety", "adhd", "facts", "glossary", "library"]);
 const navEl = document.querySelector("#nav");
 navEl.innerHTML = ui.nav
-  .map((i) => `<a class="nav-i" href="#/${i.path}"${SIMPLE_HIDE.has(i.path) ? " data-simple-hide" : ""}><span class="nav-d"></span><span>${escapeHtml(i.label)}</span></a>`)
+  .map((i, idx) => {
+    const head =
+      i.group && (idx === 0 || ui.nav[idx - 1].group !== i.group)
+        ? `<div class="nav-g">${escapeHtml(i.group)}</div>`
+        : "";
+    return (
+      head +
+      `<a class="nav-i" href="#/${i.path}"${SIMPLE_HIDE.has(i.path) ? " data-simple-hide" : ""}><span class="nav-d"></span><span>${escapeHtml(i.label)}</span></a>`
+    );
+  })
   .join("");
 
 /* ---------- маршруты ---------- */
