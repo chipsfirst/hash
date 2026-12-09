@@ -1,6 +1,6 @@
 /* Офлайн-режим: приложение целиком статическое, поэтому кэшируем оболочку.
    Стратегия — cache-first для своих файлов, сеть только при промахе. */
-const VERSION = "tiho-v18";
+const VERSION = "tiho-v21";
 const SHELL = [
   "./",
   "./index.html",
@@ -28,7 +28,9 @@ const SHELL = [
   "./js/content/articles-4-body.js",
   "./js/content/articles-5-people.js",
   "./js/content/articles-6-exec.js",
+  "./js/content/articles-7-gaps.js",
   "./js/content/articles.js",
+  "./js/content/article-summaries.js",
   "./js/views/home.js",
   "./js/views/scenarios.js",
   "./js/views/tips.js",
@@ -53,8 +55,11 @@ self.addEventListener("install", (event) => {
     caches
       .open(VERSION)
       .then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" }))))
-      .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {

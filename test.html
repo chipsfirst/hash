@@ -32,6 +32,7 @@ import { tips } from "./js/content/tips.js";
 import { phraseGroups } from "./js/content/phrases.js";
 import { glossary } from "./js/content/glossary.js";
 import { articles } from "./js/content/articles.js";
+import { articleSummaries } from "./js/content/article-summaries.js";
 
 import { homeView } from "./js/views/home.js";
 import { scenariosView, scenarioView } from "./js/views/scenarios.js";
@@ -91,7 +92,7 @@ function byName(view, params, heading, selector, minCount) {
   return ok ? true : `h1=${JSON.stringify(h1)}, ${selector || "—"}=${count} (нужно ≥${minCount})`;
 }
 
-test("Дом: заголовок, перегруз, плитки", () => byName(homeView, [], "Тихо", ".tile", 4));
+test("Дом: заголовок, перегруз, две плитки", () => byName(homeView, [], "Тихо", ".tile", 2));
 test("Дом: все инструменты на месте", () => {
   const el = render(homeView);
   const links = el.querySelectorAll(".more-links a").length;
@@ -102,7 +103,7 @@ test("Дом: кнопка перегруза открывает режим", ()
   el.querySelector("[data-open-overload]").click();
   return openOverloadCalls === 1 || "обработчик не сработал";
 });
-test("Сценарии: список из 5 карточек", () => byName(scenariosView, [], "Сценарии", ".card", 5));
+test("Сценарии: список из 9 карточек", () => byName(scenariosView, [], "Сценарии", ".card", 9));
 test("Сценарий «врач»: шаги и блок «после»", () => {
   const el = render(scenarioView, ["doctor"]);
   const steps = el.querySelectorAll(".steps li").length;
@@ -123,7 +124,7 @@ test("Записи: экран рисуется", () => {
   return (el.querySelector("h1")?.textContent === "Мои записи" && !!el.querySelector("#jText")) || "нет формы";
 });
 test("Состояние: пять вариантов отметки", () => byName(stateView, [], "Состояние", ".state-choice", 5));
-test("Практики: восемь карточек", () => byName(practicesView, [], "Практики", ".card", 8));
+test("Практики: одиннадцать карточек", () => byName(practicesView, [], "Практики", ".card", 11));
 test("Практики: игра, мозаика и звуки", () => {
   const el = render(practicesView);
   return (
@@ -149,16 +150,19 @@ test("Таймер: 10 минут из ссылки", () => {
   return clock === "10:00" || `часы=${clock}`;
 });
 test("Факты: 7 карточек", () => byName(factsView, [], "Факты", ".card", 7));
-test("Статьи: 31 материал", () => {
+test("Статьи: 38 материалов", () => {
   const el = render(articlesView);
   const cards = el.querySelectorAll(".card").length;
-  return cards === 31 || `статей=${cards}`;
+  return cards === 38 || `статей=${cards}`;
 });
-test("Статья: текст и источники", () => {
+test("Статья: коротко, текст, источники и связи", () => {
   const el = render(articleView, ["sensory"]);
   return (
-    (el.textContent.includes("Сенсорная перегрузка") && el.querySelectorAll(".article-src a").length > 0) ||
-    "нет текста или источников"
+    (el.textContent.includes("Сенсорная перегрузка") &&
+      el.querySelectorAll(".article-short li").length === 3 &&
+      el.querySelectorAll(".article-src a").length > 0 &&
+      el.querySelectorAll(".article-related a").length > 0) ||
+    "нет короткой версии, текста, источников или связей"
   );
 });
 test("Статьи: шесть тем", () => {
@@ -168,6 +172,9 @@ test("Статьи: шесть тем", () => {
 });
 test("Статьи: у каждой есть тема, источники и оговорка", () =>
   articles.every((a) => a.topic && a.sources?.length > 0 && a.body.length >= 6) || "статья без темы, источников или слишком короткая");
+test("Статьи: у каждой есть короткая версия", () =>
+  articles.every((a) => (Array.isArray(a.summary) && a.summary.length === 3) || articleSummaries[a.id]?.length === 3) ||
+  "у статьи нет трёх пунктов «Коротко»");
 test("Словарь: 10 терминов", () => byName(glossaryView, [], "Словарь", ".card", 10));
 test("Данные: у каждого термина есть пояснение", () =>
   glossary.every((g) => g.def.length > 30 && g.why.length > 10) || "у термина нет пояснения");
@@ -198,6 +205,16 @@ test("Настройки: поля и данные", () => {
   const el = render(settingsView);
   return (!!el.querySelector("#cNum") && !!el.querySelector("#importFile") && !!el.querySelector("#exportData")) || "нет полей";
 });
+test("Настройки: эффекты, шрифт и разделы", () => {
+  const el = render(settingsView);
+  return (
+    (!!el.querySelector("[data-effects]") &&
+      !!el.querySelector("[data-font]") &&
+      !!el.querySelector("[data-reading]") &&
+      el.querySelectorAll("[data-show-section]").length >= 10) ||
+    "нет настроек вида или разделов"
+  );
+});
 test("Поиск: находит тревогу", () => search("тревог").length > 0 || "0 результатов");
 test("Поиск: мусор не находит", () => search("яяяяяя").length === 0 || "нашёл лишнее");
 test("Данные: у каждого сценария есть «после»", () =>
@@ -207,6 +224,10 @@ test("Данные: у каждого совета есть «когда не п
 test("Данные: фразы не пустые", () =>
   phraseGroups.every((g) => g.items.length > 0 && g.items.every((p) => p.trim().length > 3)) || "пустая фраза");
 test("Навигация: 16 разделов в словаре", () => ui.nav.length === 16 || `разделов=${ui.nav.length}`);
+test("Навигация: четыре группы", () => {
+  const groups = new Set(ui.nav.map((i) => i.group).filter(Boolean));
+  return groups.size === 4 || `групп=${groups.size}`;
+});
 
 const passed = results.filter((r) => r.ok).length;
 const failed = results.length - passed;

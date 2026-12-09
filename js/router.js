@@ -1,3 +1,5 @@
+import { settings } from "./core.js";
+
 export const router = {
   routes: {},
   current: "home",
@@ -29,6 +31,12 @@ export const router = {
 
   render() {
     const { path, params } = this.parse();
+    const base = path.replace(/-item$/, "");
+    const hidden = Array.isArray(settings.data.hiddenSections) ? settings.data.hiddenSections : [];
+    if (base !== "home" && base !== "settings" && hidden.includes(base)) {
+      location.replace("#/home");
+      return;
+    }
     const view = this.routes[path] || this.routes.home;
     this.current = this.routes[path] ? path : "home";
     const main = document.querySelector("#main");
@@ -58,9 +66,23 @@ export const router = {
       if (active) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    const current = document.querySelector(".nav-i.active");
+    if (current) {
+      const group = current.closest(".nav-group");
+      if (group && !group.classList.contains("open")) {
+        group.classList.add("open");
+        group.querySelector(".nav-g")?.setAttribute("aria-expanded", "true");
+      }
+    }
     const crumb = document.querySelector("#crumb");
     const active = document.querySelector(".nav-i.active");
-    if (crumb) crumb.textContent = active ? active.textContent.trim() : "Тихо";
+    const crumbMap = {
+      "articles-item": "Статьи",
+      "scenarios-item": "Сценарии",
+      crisis: "Срочная помощь",
+      card: "Для близкого"
+    };
+    if (crumb) crumb.textContent = active ? active.textContent.trim() : crumbMap[this.current] || "Тихо";
   },
 
   start() {

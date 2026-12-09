@@ -6,7 +6,12 @@ const DEFAULTS = {
   fs: 16.5,
   lastTimer: 25,
   simple: false,
-  homeTiles: ["scenarios", "phrases", "tips", "practices"]
+  effects: "full",
+  font: "standard",
+  leading: "normal",
+  reading: "wide",
+  hiddenSections: [],
+  homeTiles: ["scenarios", "phrases"]
 };
 
 export const settings = {
@@ -24,6 +29,10 @@ export const settings = {
     root.dataset.theme = d.theme;
     root.dataset.contrast = d.contrast;
     root.dataset.simple = d.simple ? "true" : "false";
+    root.dataset.effects = ["full", "reduced"].includes(d.effects) ? d.effects : "full";
+    root.dataset.font = ["standard", "plain"].includes(d.font) ? d.font : "standard";
+    root.dataset.leading = ["normal", "loose"].includes(d.leading) ? d.leading : "normal";
+    root.dataset.reading = ["wide", "narrow"].includes(d.reading) ? d.reading : "wide";
     root.style.setProperty("--fs", d.fs + "px");
     const scale = Number(d.fs) / 16.5;
     if (Number.isFinite(scale) && scale > 0) root.style.setProperty("--text-scale", String(scale));

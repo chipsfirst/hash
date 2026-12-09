@@ -11,6 +11,15 @@
 <link rel="stylesheet" href="./css/app.css">
 </head>
 <body>
+<noscript>
+  <style>.shell{display:none}</style>
+  <div class="noscript">
+    <h1>Тихо</h1>
+    <p>Для работы приложения нужен JavaScript. Включите его в браузере или откройте установленную версию.</p>
+    <p><b>Если есть мысли о самоповреждении или вы в опасности:</b> позвоните <b>112</b>. Скорая помощь — <b>103</b>.</p>
+    <p>Это не психологическая консультация и не замена специалисту. Номера региональных служб заранее не подставляются.</p>
+  </div>
+</noscript>
 <a class="skip" href="#main">Перейти к содержимому</a>
 
 <div class="shell">
@@ -37,7 +46,7 @@
       <div class="top-actions">
         <button class="icon-btn" id="searchBtn" type="button" aria-label="Поиск">⌕</button>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить тему">◐</button>
-        <button class="overload-btn small" id="overloadBtn2" type="button"><span class="ov-t">Сейчас перегруз</span></button>
+        <button class="overload-btn small" id="overloadBtn2" type="button"><span class="ov-t"><span class="ov-long">Сейчас </span>перегруз</span></button>
       </div>
     </header>
 
@@ -62,6 +71,12 @@
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
+
+<div class="update-bar" id="updateBar" hidden role="status">
+  <span>Доступна новая версия приложения.</span>
+  <button class="btn" id="updateBtn" type="button">Обновить</button>
+  <button class="icon-btn" id="updateLater" type="button" aria-label="Позже">×</button>
+</div>
 
 <div class="modal" id="search" hidden role="dialog" aria-modal="true" aria-labelledby="searchLabel">
   <div class="modal-box">

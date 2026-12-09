@@ -16,13 +16,13 @@ export const homeTools = [
   { path: "card", title: "Для близкого", desc: "Что мне помогает — коротко" }
 ];
 
-export const defaultHomeTiles = ["scenarios", "phrases", "tips", "practices"];
+export const defaultHomeTiles = ["scenarios", "phrases"];
 
-export function pickHomeTiles(value) {
+export function pickHomeTiles(value, limit = 2) {
   const out = [];
   for (const p of [...(Array.isArray(value) ? value : []), ...defaultHomeTiles]) {
     if (homeTools.some((t) => t.path === p) && !out.includes(p)) out.push(p);
-    if (out.length === 4) break;
+    if (out.length === limit) break;
   }
   return out;
 }

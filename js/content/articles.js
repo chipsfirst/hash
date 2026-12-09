@@ -4,6 +4,7 @@ import { maskingArticles } from "./articles-3-masking.js";
 import { bodyArticles } from "./articles-4-body.js";
 import { peopleArticles } from "./articles-5-people.js";
 import { execArticles } from "./articles-6-exec.js";
+import { gapArticles } from "./articles-7-gaps.js";
 
 export const topics = [
   "Понимание себя",
@@ -20,5 +21,6 @@ export const articles = [
   ...maskingArticles,
   ...bodyArticles,
   ...peopleArticles,
-  ...execArticles
+  ...execArticles,
+  ...gapArticles
 ];

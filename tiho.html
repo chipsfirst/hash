@@ -11,8 +11,9 @@
 :root{
   --bg:#F5F1E7; --panel:#FCF9F2; --card:#FFFDF8; --ink:#2B2B24; --muted:#6A6558;
   --accent:#9A5D18; --sage:#6F8A72; --clay:#B2542F; --clay-deep:#8E3C1E;
-  --hero-from:#A8512E; --hero-to:#7C3619; --hero-ink:#FFF7EC;
+  --hero-from:#A8512E; --hero-to:#7C3619; --hero-ink:#FFF7EC; --hero-sub:#FFF1E2;
   --line:#E3DCCB; --alarm:#B3261E;
+  --body-leading:1.62; --article-leading:1.78;
   --shadow:0 1px 1px rgba(29,58,51,.03),0 8px 22px rgba(29,58,51,.055);
   --shadow-hover:0 2px 2px rgba(29,58,51,.04),0 14px 34px rgba(29,58,51,.10);
   --accent-soft:rgba(154,93,24,.10); --sage-soft:rgba(111,138,114,.08); --topbar:rgba(245,241,231,.86);
@@ -22,7 +23,7 @@
 html[data-theme="dark"]{
   --bg:#14120F; --panel:#1B1814; --card:#211D18; --ink:#F1EDE3; --muted:#A79F8F;
   --accent:#DDB46E; --sage:#9DB6A0; --clay:#D98A63; --clay-deep:#B96A45;
-  --hero-from:#C97A52; --hero-to:#A25533; --hero-ink:#1A120D;
+  --hero-from:#D08A63; --hero-to:#B86A45; --hero-ink:#1A120D; --hero-sub:#1A120D;
   --line:#332C24; --alarm:#F2B8B5;
   --shadow:0 1px 1px rgba(0,0,0,.30),0 10px 24px rgba(0,0,0,.34);
   --shadow-hover:0 2px 2px rgba(0,0,0,.35),0 16px 36px rgba(0,0,0,.48);
@@ -32,7 +33,7 @@ html[data-theme="dark"]{
 html[data-theme="calm"]{
   --bg:#F3EDE2; --panel:#FAF5EB; --card:#FFFCF4; --ink:#33302A; --muted:#6E675B;
   --accent:#7C5A32; --sage:#5F7A66; --clay:#9C5A3C; --clay-deep:#7E4630;
-  --hero-from:#A96245; --hero-to:#84452C; --hero-ink:#FFF7EC;
+  --hero-from:#A96245; --hero-to:#84452C; --hero-ink:#FFF7EC; --hero-sub:#FFF1E2;
   --line:#E3D9C7; --alarm:#9A6700;
   --shadow:0 1px 1px rgba(51,48,42,.04),0 8px 22px rgba(51,48,42,.065);
   --shadow-hover:0 2px 2px rgba(51,48,42,.05),0 14px 34px rgba(51,48,42,.11);
@@ -42,10 +43,11 @@ html[data-theme="calm"]{
 html[data-contrast="high"]{
   --line:#8B9A93; --muted:#3F4A45; --ink:#0B1F1A; --bg:#FFFFFF; --card:#FFFFFF; --panel:#FFFFFF;
   --topbar:rgba(255,255,255,.94);
-  --hero-from:var(--accent); --hero-to:var(--accent); --hero-ink:#111815;
+  --hero-from:var(--accent); --hero-to:var(--accent); --hero-ink:#FFFFFF; --hero-sub:#FFFFFF;
 }
 html[data-theme="dark"][data-contrast="high"]{
   --line:#5E726A; --muted:#C4D0CA; --ink:#FFFFFF; --bg:#000000; --card:#0B0F0D; --panel:#0B0F0D;
+  --hero-ink:#111815; --hero-sub:#111815;
 }
 
 *{box-sizing:border-box}
@@ -61,7 +63,7 @@ body{
     var(--bg);
   background-attachment:fixed;
   font-family:"Avenir Next","Segoe UI Variable Text","Segoe UI","Noto Sans",system-ui,sans-serif;
-  font-size:var(--fs); line-height:1.62; letter-spacing:.002em; -webkit-font-smoothing:antialiased;
+  font-size:var(--fs); line-height:var(--body-leading); letter-spacing:.002em; -webkit-font-smoothing:antialiased;
 }
 .mono{font-family:"SF Mono",ui-monospace,Consolas,"DejaVu Sans Mono",monospace;font-variant-numeric:tabular-nums}
 a{color:var(--accent); text-underline-offset:2px}
@@ -83,11 +85,19 @@ h1,h2,h3,h4{margin:0}
 .brand-t{display:block;font-size:calc(23px * var(--text-scale));font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .brand-s{display:block;font-size:calc(12px * var(--text-scale));letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1;margin:0 -6px;padding:0 6px}
+.nav-group{display:flex;flex-direction:column;gap:2px}
 .nav-g{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:calc(100% - 20px);background:none;border:none;padding:0;text-align:left;
   font-size:calc(10.5px * var(--text-scale));letter-spacing:.14em;text-transform:uppercase;
-  color:var(--muted);font-weight:700;margin:16px 10px 6px
+  color:var(--muted);font-weight:700;margin:16px 10px 6px;border-radius:6px
 }
-.nav-g:first-child{margin-top:2px}
+.nav-g:hover{color:var(--ink)}
+.nav-g::after{content:"⌄";font-size:calc(13px * var(--text-scale));line-height:1;letter-spacing:0;transition:transform .15s ease}
+.nav-group:not(.open) .nav-g::after{transform:rotate(-90deg)}
+.nav-items{display:flex;flex-direction:column;gap:2px}
+.nav-group:not(.open) .nav-items{display:none}
+.nav-group:first-child .nav-g{margin-top:2px}
 .nav-i{
   display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
   padding:9px 10px;border-radius:10px;font-size:calc(15px * var(--text-scale));line-height:1.25;min-height:40px;
@@ -112,7 +122,7 @@ html[data-simple="true"] .nav-i[data-simple-hide],html[data-simple="true"] .tile
 }
 html[data-theme="dark"] .overload-btn{color:var(--hero-ink)}
 .overload-btn .ov-t{font-size:calc(16px * var(--text-scale));font-weight:700;line-height:1.2}
-.overload-btn .ov-s{font-size:calc(12.5px * var(--text-scale));opacity:.8}
+.overload-btn .ov-s{font-size:calc(12.5px * var(--text-scale));color:var(--hero-sub)}
 .overload-btn:hover{opacity:.94}
 .overload-btn.small{display:none}
 
@@ -189,8 +199,9 @@ html[data-theme="dark"] .overload-btn{color:var(--hero-ink)}
 .hero>*{position:relative;z-index:1}
 html[data-theme="dark"] .hero{background:linear-gradient(140deg,var(--hero-from),var(--hero-to));color:var(--hero-ink)}
 .hero b{display:block;font-size:calc(22px * var(--text-scale));letter-spacing:-.01em;line-height:1.2}
-.hero span{display:block;font-size:calc(14px * var(--text-scale));opacity:.82;margin-top:4px}
-.hero .hero-go{font-size:calc(14px * var(--text-scale));opacity:.9;white-space:nowrap}
+.hero span{display:block;font-size:calc(14px * var(--text-scale));margin-top:4px}
+.hero > span > span,.hero .hero-go{color:var(--hero-sub)}
+.hero .hero-go{font-size:calc(14px * var(--text-scale));white-space:nowrap}
 
 /* ---------- чек/списочные ---------- */
 .ul{list-style:none;margin:0;padding:0}
@@ -462,7 +473,7 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:calc(11px * 
 .support-sec p{white-space:pre-wrap;font-size:calc(15px * var(--text-scale));margin:0}
 .support-sec p.is-empty{color:var(--muted);font-style:italic}
 .article-page{max-width:860px;margin:0 auto}
-.article-body p{font-size:calc(16.3px * var(--text-scale));line-height:1.78;margin:0 0 14px;max-width:none}
+.article-body p{font-size:calc(16.3px * var(--text-scale));line-height:var(--article-leading);margin:0 0 14px;max-width:none}
 .article-topic{text-transform:uppercase;letter-spacing:.12em;font-size:calc(11.5px * var(--text-scale));color:var(--accent);font-weight:700}
 .article-body .article-topic{margin:0 0 14px}
 .article-boundary{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
@@ -487,9 +498,121 @@ kbd{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:calc(11px * 
 html[data-simple="true"] .more-links [data-simple-hide]{display:none}
 @media (max-width:640px){.home-primary{grid-template-columns:1fr}}
 
+
+/* ---------- настройки чтения и эффектов ---------- */
+html[data-font="plain"] body{
+  font-family:Verdana,Tahoma,"Segoe UI","Noto Sans",sans-serif;
+  letter-spacing:.012em
+}
+html[data-leading="loose"]{--body-leading:1.78;--article-leading:1.96}
+html[data-reading="narrow"] .article-page{max-width:700px}
+html[data-effects="reduced"] body{background:var(--bg)}
+html[data-effects="reduced"] .card,
+html[data-effects="reduced"] .tile,
+html[data-effects="reduced"] .hero,
+html[data-effects="reduced"] .overload-btn,
+html[data-effects="reduced"] .side,
+html[data-effects="reduced"] .topbar,
+html[data-effects="reduced"] .home-last{box-shadow:none!important}
+html[data-effects="reduced"] .hero,
+html[data-effects="reduced"] .overload-btn{background:linear-gradient(150deg,var(--hero-from),var(--hero-to))}
+html[data-effects="reduced"] .hero::after,
+html[data-effects="reduced"] .hero::before{display:none}
+html[data-effects="reduced"] .card:hover,
+html[data-effects="reduced"] .tile:hover{transform:none;box-shadow:none!important}
+html[data-effects="reduced"] *,
+html[data-effects="reduced"] *::before,
+html[data-effects="reduced"] *::after{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+
+/* ---------- обновление и noscript ---------- */
+.update-bar{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;
+  display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 12px 32px rgba(0,0,0,.18);padding:10px 12px 10px 16px;
+  font-size:calc(14px * var(--text-scale))
+}
+.update-bar[hidden]{display:none}
+.update-bar .btn{min-height:38px;padding:8px 14px}
+.update-bar .icon-btn{width:34px;height:34px;border:none;background:none;font-size:20px;color:var(--muted)}
+.noscript{
+  max-width:620px;margin:48px auto;padding:24px 26px;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;line-height:1.65
+}
+.noscript h1{margin:0 0 12px;font-size:28px}
+.noscript p{margin:0 0 12px}
+@media (max-width:640px){.update-bar{left:12px;right:12px;bottom:12px;transform:none;max-width:none;font-size:13.5px}}
+
+
+/* ---------- напоминание о копии ---------- */
+.backup-note{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin:14px 0 0;padding:11px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:0 10px 10px 0;background:var(--card);color:var(--muted);font-size:calc(13.5px * var(--text-scale))
+}
+.backup-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.backup-actions .btn{min-height:34px;padding:6px 12px;font-size:calc(13px * var(--text-scale))}
+.home-tune{margin:8px 0 0}
+
+
+/* ---------- настройки: разделы ---------- */
+.check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 18px}
+.check-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.check-row:last-child{border-bottom:none}
+.check-row input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.check-row span{display:flex;flex-direction:column;gap:2px;font-size:calc(14.5px * var(--text-scale));line-height:1.3}
+.check-row b{font-weight:600}
+.check-row small{color:var(--muted);font-size:calc(11.5px * var(--text-scale));letter-spacing:.04em;text-transform:uppercase}
+
+/* ---------- статьи: коротко и связи ---------- */
+.article-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-10px 0 14px}
+.article-tools .btn{min-height:38px;padding:7px 13px}
+.article-short{
+  background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:0 12px 12px 0;padding:14px 18px;margin:0 0 16px
+}
+.article-short-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-weight:700;font-size:calc(15px * var(--text-scale))}
+.article-short ul{margin:8px 0 0;padding-left:18px}
+.article-short li{margin:5px 0;font-size:calc(15px * var(--text-scale));line-height:1.55}
+.article-related{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:calc(14px * var(--text-scale))}
+.article-related .row{margin-top:8px}
+.article-related .btn{min-height:38px;padding:7px 12px;font-size:calc(13.5px * var(--text-scale))}
+
+/* ---------- мобильная шапка ---------- */
+@media (max-width:640px){
+  .topbar{gap:8px;padding:8px 12px}
+  .top-actions{gap:6px}
+  .icon-btn{width:36px;height:36px}
+  .overload-btn.small{padding:8px 11px;border-radius:10px}
+  .overload-btn.small .ov-long{display:none}
+  .crumb{font-size:calc(13px * var(--text-scale))}
+  .view{padding-left:14px;padding-right:14px}
+}
+
+
+@media (max-width:640px){
+  .field{flex-wrap:wrap;gap:8px}
+  .field > .seg{width:100%;display:flex}
+  .field > .seg button{flex:1 1 0;padding:8px 6px}
+  .overload-btn.small .ov-t{text-transform:capitalize}
+}
+
 </style>
 </head>
 <body>
+<noscript>
+  <style>.shell{display:none}</style>
+  <div class="noscript">
+    <h1>Тихо</h1>
+    <p>Для работы приложения нужен JavaScript. Включите его в браузере или откройте установленную версию.</p>
+    <p><b>Если есть мысли о самоповреждении или вы в опасности:</b> позвоните <b>112</b>. Скорая помощь — <b>103</b>.</p>
+    <p>Это не психологическая консультация и не замена специалисту. Номера региональных служб заранее не подставляются.</p>
+  </div>
+</noscript>
 <a class="skip" href="#main">Перейти к содержимому</a>
 
 <div class="shell">
@@ -516,7 +639,7 @@ html[data-simple="true"] .more-links [data-simple-hide]{display:none}
       <div class="top-actions">
         <button class="icon-btn" id="searchBtn" type="button" aria-label="Поиск">⌕</button>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить тему">◐</button>
-        <button class="overload-btn small" id="overloadBtn2" type="button"><span class="ov-t">Сейчас перегруз</span></button>
+        <button class="overload-btn small" id="overloadBtn2" type="button"><span class="ov-t"><span class="ov-long">Сейчас </span>перегруз</span></button>
       </div>
     </header>
 
@@ -541,6 +664,12 @@ html[data-simple="true"] .more-links [data-simple-hide]{display:none}
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
+
+<div class="update-bar" id="updateBar" hidden role="status">
+  <span>Доступна новая версия приложения.</span>
+  <button class="btn" id="updateBtn" type="button">Обновить</button>
+  <button class="icon-btn" id="updateLater" type="button" aria-label="Позже">×</button>
+</div>
 
 <div class="modal" id="search" hidden role="dialog" aria-modal="true" aria-labelledby="searchLabel">
   <div class="modal-box">
@@ -631,7 +760,12 @@ const DEFAULTS = {
   fs: 16.5,
   lastTimer: 25,
   simple: false,
-  homeTiles: ["scenarios", "phrases", "tips", "practices"]
+  effects: "full",
+  font: "standard",
+  leading: "normal",
+  reading: "wide",
+  hiddenSections: [],
+  homeTiles: ["scenarios", "phrases"]
 };
 const settings = {
   data: { ...DEFAULTS, ...storage.get("settings", {}) },
@@ -648,6 +782,10 @@ const settings = {
     root.dataset.theme = d.theme;
     root.dataset.contrast = d.contrast;
     root.dataset.simple = d.simple ? "true" : "false";
+    root.dataset.effects = ["full", "reduced"].includes(d.effects) ? d.effects : "full";
+    root.dataset.font = ["standard", "plain"].includes(d.font) ? d.font : "standard";
+    root.dataset.leading = ["normal", "loose"].includes(d.leading) ? d.leading : "normal";
+    root.dataset.reading = ["wide", "narrow"].includes(d.reading) ? d.reading : "wide";
     root.style.setProperty("--fs", d.fs + "px");
     const scale = Number(d.fs) / 16.5;
     if (Number.isFinite(scale) && scale > 0) root.style.setProperty("--text-scale", String(scale));
@@ -970,6 +1108,91 @@ const scenarios = [
       "Запишите итог звонка одной строкой, пока помните.",
       "Если разговор вышел скомканным — это не портит результат: дело сделано."
     ]
+  },
+  {
+    id: "help",
+    title: "Попросить о помощи",
+    intro: "Как сформулировать просьбу, чтобы её было легче выполнить — и не объяснять лишнего.",
+    prep: [
+      "Решите, какая помощь нужна конкретно: дело, время или присутствие.",
+      "Выберите человека, который уже говорил, что готов помочь.",
+      "Заранее придумайте, что скажете, если сейчас неудобно."
+    ],
+    steps: [
+      { t: "Начните с короткого контекста: «У меня сложная неделя, и мне нужна одна вещь».", n: "Контекст помогает не звучать как просьба о спасении." },
+      { t: "Скажите, что именно сделать: «Помоги разобрать одну коробку», «Позвони вместо меня», «Посиди рядом, пока я пишу»." },
+      { t: "Укажите время и предел: «На двадцать минут», «Сегодня до шести», «Один раз».", n: "Ограничение снижает давление на обе стороны." },
+      { t: "Оставьте человеку право отказаться: «Если не можешь — скажи, я спрошу кого-то ещё».", n: "Отказ не отменяет отношения." },
+      { t: "Если помощь оказана — скажите спасибо коротко. Если нет — не делайте выводов о человеке целиком." }
+    ],
+    after: [
+      "Запишите, что помогло: формулировка, время, человек. В следующий раз будет проще.",
+      "Если стало неловко — это нормально. Просьба не делает вас обузой."
+    ]
+  },
+  {
+    id: "decline",
+    title: "Отказаться от приглашения",
+    intro: "Короткий отказ без выдуманной болезни и без объяснений на три абзаца.",
+    prep: [
+      "Решите, хотите ли вы отказаться совсем или перенести встречу.",
+      "Выберите одну причину, которую готовы назвать, — или не называйте причину.",
+      "Напишите ответ заранее, чтобы не собирать его в момент тревоги."
+    ],
+    steps: [
+      { t: "Поблагодарите: «Спасибо, что позвали». Это не обязывает соглашаться." },
+      { t: "Скажите решение прямо: «В этот раз не смогу» или «Мне нужно остаться дома»." },
+      { t: "Если хотите — добавьте короткое объяснение: «Мне нужно восстановиться после недели». Без подробностей." },
+      { t: "Предложите альтернативу только если действительно готовы: «Давайте созвонимся на десять минут на неделе»." },
+      { t: "Не оправдывайтесь несколько раз. Один ответ достаточно; повторение приглашения можно встретить тем же спокойным «не смогу»." },
+      { t: "Если человек давит — можно завершить разговор: «Я понимаю, что ты расстроен. Мне нужно закончить»." }
+    ],
+    after: [
+      "Отметьте, стало ли легче после отказа. Это информация о ваших границах.",
+      "Если тревога осталась — она не означает, что решение было неправильным."
+    ]
+  },
+  {
+    id: "return",
+    title: "Вернуться после перерыва",
+    intro: "Когда вы выпали из работы, учёбы или общения и не знаете, с чего начать.",
+    prep: [
+      "Выберите один канал, через который вернётесь: письмо, чат или короткий звонок.",
+      "Решите, сколько времени готовы потратить на первый шаг: десять минут достаточно.",
+      "Заранее придумайте фразу, которая объясняет паузу без лишних деталей."
+    ],
+    steps: [
+      { t: "Напишите короткое сообщение: «Я выпал на время, возвращаюсь. Что изменилось?»", n: "Не нужно сразу объяснять всё." },
+      { t: "Попросите список того, что накопилось, или доступ к одному документу. Не пытайтесь охватить всё." },
+      { t: "Выберите одну задачу на первый день. Лучше маленькую и конкретную, чем «наверстать всё»." },
+      { t: "Договоритесь о проверке: «Давайте созвонимся на пятнадцать минут в конце дня».", n: "Короткая встреча ограничивает неопределённость." },
+      { t: "Если пауза была связана с болезнью, сообщите только то, что нужно для условий. Диагноз и подробности — по желанию." }
+    ],
+    after: [
+      "Отметьте, что оказалось самым трудным: контакт, объём или темп. Это подсказка на будущее.",
+      "Возвращение может идти волнами. Один день — не экзамен."
+    ]
+  },
+  {
+    id: "travel",
+    title: "Поездка",
+    intro: "Как снизить количество неизвестного в дороге и сохранить силы на саму поездку.",
+    prep: [
+      "Соберите маршрут по шагам: от двери до места, с пересадками и запасом времени.",
+      "Проверьте сенсорные условия: шум, свет, толпа, возможность выйти.",
+      "Возьмите набор восстановления: наушники, воду, перекус, привычную вещь."
+    ],
+    steps: [
+      { t: "Перед выходом пройдите по короткому списку: документы, зарядка, вода, лекарства, наушники." },
+      { t: "Приезжайте с запасом. Ожидание в тихом месте дешевле, чем спешка в толпе." },
+      { t: "На месте сначала найдите выход и тихое место. Это точка, куда можно уйти." },
+      { t: "Если становится слишком много — используйте заранее придуманную фразу: «Мне нужно пять минут».", n: "Выход не отменяет поездку." },
+      { t: "Не заполняйте каждую минуту. Один запланированный отдых в день — уже защита." }
+    ],
+    after: [
+      "После возвращения дайте себе время без задач. Дорога заканчивается не в момент приезда домой.",
+      "Запишите, что пригодилось в наборе, а чего не хватило. В следующий раз будет точнее."
+    ]
   }
 ];
 
@@ -1276,12 +1499,12 @@ const homeTools = [
   { path: "help", title: "Помощь и границы", desc: "Что приложение не делает" },
   { path: "card", title: "Для близкого", desc: "Что мне помогает — коротко" }
 ];
-const defaultHomeTiles = ["scenarios", "phrases", "tips", "practices"];
-function pickHomeTiles(value) {
+const defaultHomeTiles = ["scenarios", "phrases"];
+function pickHomeTiles(value, limit = 2) {
   const out = [];
   for (const p of [...(Array.isArray(value) ? value : []), ...defaultHomeTiles]) {
     if (homeTools.some((t) => t.path === p) && !out.includes(p)) out.push(p);
-    if (out.length === 4) break;
+    if (out.length === limit) break;
   }
   return out;
 }
@@ -1964,6 +2187,194 @@ const execArticles = [
 ];
 
 
+/* ===== js/content/articles-7-gaps.js ===== */
+const gapArticles = [
+  {
+    id: "sleep",
+    topic: "Энергия и перегрузка",
+    title: "Сон, который не наступает",
+    intro: "Почему усталость есть, а сон не приходит — и что помогает, когда мозг продолжает работать.",
+    summary: [
+      "Трудности со сном при аутизме часто связаны с сенсорикой, тревогой и сбитым ритмом, а не с ленью.",
+      "Работает не «заставить себя спать», а постоянное время подъёма, свет утром и спокойный повторяющийся ритуал.",
+      "Если бессонница держится неделями или есть храп и остановки дыхания, нужен врач, а не ещё один совет."
+    ],
+    body: [
+      "Два часа ночи. Тело тяжёлое, глаза слипаются, но стоит лечь — и мозг включает список: что не сделано, что сказать завтра, почему тот разговор прозвучал не так. Утром человек просыпается разбитым и решает, что с ним что-то не так. С ним всё в порядке: сон — это не только желание, но и состояние нервной системы.",
+      "При аутизме сон часто ломается по нескольким причинам сразу. Сенсорика не даёт расслабиться: шум холодильника, свет из-под двери, жёсткая простыня, температура. Тревога подкидывает сценарии. Переход из бодрствования в сон — тоже переход, а переходы даются тяжело. Иногда сбит сам ритм: в будни человек встаёт рано, в выходные отсыпается до полудня, и тело теряет опору.",
+      "Самый устойчивый якорь — время подъёма, а не время отхода ко сну. Если вставать примерно в одно время, даже после плохой ночи, ритм постепенно выравнивается. Утром помогает свет: открыть шторы, выйти на улицу хотя бы на десять минут, включить яркую лампу. Свет — сигнал для внутренних часов, а не награда за хороший сон.",
+      "Вечером нужен не идеальный ритуал, а повторяемый. Одинаковый порядок действий: закрыть ноутбук, приглушить свет, умыться, положить телефон в другую комнату, почитать бумажную книгу. Не обязательно делать всё «правильно»; важнее, чтобы тело узнавало последовательность. Если экран помогает успокоиться, не нужно запрещать его из принципа — попробуйте тёплый свет и меньшую яркость.",
+      "Если сон не приходит двадцать-тридцать минут, лучше встать. Не лежать и не считать минуты: кровать превращается в место борьбы. Выйдите в полутьму, займитесь чем-то тихим без яркого экрана, вернитесь, когда снова захочется спать. Это не гарантия, но это честнее, чем заставлять себя.",
+      "Сенсорную среду стоит проверить отдельно. Беруши или маска, плотные шторы, белый шум, тяжёлое одеяло, прохладная комната, мягкая пижама. Что именно мешает — шум, свет, температура, текстура? Ответ на этот вопрос полезнее общего совета «соблюдайте гигиену сна».",
+      "Мысли, которые не выключаются, можно выгрузить. За полчаса до сна запишите три задачи на завтра и одну фразу о том, что тревожит. Не решайте их, просто перенесите на бумагу. Если тревога сильная, помогает короткая практика с выдохом, но не как обязанность: дыхание не должно становиться ещё одной задачей.",
+      "Кофеин и алкоголь стоит учитывать честно. Кофеин может действовать дольше, чем кажется; алкоголь помогает уснуть, но ухудшает глубокий сон и часто будит под утро. Короткий дневной сон до трёх часов дня некоторым помогает, поздний — сбивает. Это наблюдения, а не правила для всех.",
+      "Когда обращаться за помощью: если бессонница держится недели, если есть громкий храп, остановки дыхания, сильная дневная сонливость, беспокойные ноги, боль или если сон изменился вместе с настроением. Врач может проверить причины и обсудить лечение. Не меняйте назначенные препараты самостоятельно — это опасно.",
+      "Сон редко чинится одним усилием. Скорее это несколько маленьких условий, которые делают ночь чуть предсказуемее. Если сегодня получилось только лечь в постель и выключить свет — это уже шаг, а не провал."
+    ],
+    sources: [
+      { label: "NHS — How to get to sleep", url: "https://www.nhs.uk/live-well/sleep-and-tiredness/how-to-get-to-sleep/" },
+      { label: "NHS — Autism", url: "https://www.nhs.uk/conditions/autism/" }
+    ]
+  },
+  {
+    id: "work-adjustments",
+    topic: "Функции и время",
+    title: "Работа и учёба: как просить приспособления",
+    intro: "Что можно изменить в условиях, чтобы задача оставалась посильной — и как сказать об этом без лишнего раскрытия.",
+    summary: [
+      "Приспособления — это изменения среды и процесса, а не привилегия и не просьба «относиться помягче».",
+      "Просьба работает лучше, когда привязана к конкретной задаче: что мешает, что предлагаете, когда проверить результат.",
+      "Диагноз раскрывать не обязательно; правила и защита различаются, поэтому стоит уточнять их для своей ситуации."
+    ],
+    body: [
+      "Открытый офис, восемь встреч в день, инструкции на ходу и необходимость мгновенно отвечать в чате. Для одного человека это просто работа. Для другого — постоянный расход сил на фильтрацию шума, чтение намёков и переключение. К вечеру задача, которая утром казалась простой, становится невыполнимой.",
+      "Приспособление — это не «поблажка», а изменение условий, при котором человек может делать ту же работу. Тихие переговорные, письменные инструкции, наушники, гибкое начало дня, перерывы без объяснений, меньше встреч, время на подготовку ответа, удалённые дни. Список зависит от задач, а не от ярлыка.",
+      "Начинать лучше не с диагноза, а с карты задач. Выпишите три вещи, которые даются дороже всего, и для каждой — что именно мешает. «После обеда не могу работать в опенспейсе» конкретнее, чем «мне тяжело». Затем предложите один-два варианта, которые реально проверить: переговорная на два часа, наушники, письменное резюме встреч.",
+      "Кому говорить — зависит от устройства. Руководитель, HR, учебный офис, служба поддержки студентов, occupational health. В некоторых местах достаточно обсудить условия, не называя диагноз; в других для формальных приспособлений нужна документация. Это разные пути, и выбор остаётся за вами.",
+      "Формулировка может быть такой: «Мне нужно две вещи, чтобы успевать: письменные задачи вместо устных и один тихий час после обеда. Давайте попробуем две недели и посмотрим на результат». Конкретика снижает тревогу у обеих сторон. Полезно закончить разговор письмом: что договорились, кто отвечает, когда проверяем.",
+      "Если просьбу отклонили, стоит уточнить причину и спросить о компромиссе. Иногда отказ связан не с человеком, а с процессом, который можно изменить иначе. Сохраняйте переписку, фиксируйте даты. Если речь идёт о правах и защите, правила зависят от страны и договора — здесь нужен юрист или профильный орган, а не совет из статьи.",
+      "Отдельная нагрузка — маскинг. Человек может успешно выглядеть «нормально» и при этом тратить на это всю энергию. Внешне всё в порядке, а после работы нет сил ни на что. Приспособления помогают не только задаче, но и снижают необходимость всё время себя контролировать.",
+      "Иногда честный вывод звучит не «стараться сильнее», а «эта среда не подходит». Смена команды, формата или профессии — не провал. Но такое решение лучше принимать не в момент истощения, а с запасом сил и с людьми, которым доверяете.",
+      "Эта статья не юридическая консультация. Законы, процедуры и объём защиты различаются, а работодатели — тоже. Если ситуация конфликтная, ищите местного юриста, профсоюз или организацию, которая защищает права людей с инвалидностью."
+    ],
+    sources: [
+      { label: "NHS England — Reasonable adjustments in the workplace", url: "https://www.england.nhs.uk/south/2023/03/27/reasonable-adjustments-in-the-workplace-for-autistic-people" },
+      { label: "National Autistic Society — Employment", url: "https://www.autism.org.uk/advice-and-guidance/topics/employment" }
+    ]
+  },
+  {
+    id: "autistic-burnout",
+    topic: "Энергия и перегрузка",
+    title: "Аутичное выгорание: когда силы кончились не на день",
+    intro: "Это не лень и не обычная усталость. Иногда восстановление начинается с разрешения делать меньше.",
+    summary: [
+      "Аутичное выгорание — длительное истощение с потерей функций и снижением переносимости стимулов.",
+      "Оно часто накапливается из-за хронического маскинга и несоответствия требований возможностям.",
+      "Помогает не «продавить» себя, а временно снизить нагрузку, вернуть поддержку и восстанавливаться постепенно."
+    ],
+    body: [
+      "Человек месяцами держится: работает, отвечает, улыбается, выполняет социальные ритуалы. Потом наступает день, когда он не может открыть ноутбук. Потом ещё один. Простые задачи рассыпаются, разговор с коллегой кажется неподъёмным, шум раньше переносился, а теперь бьёт по голове. Со стороны это похоже на лень или депрессию. Изнутри — на полное истощение.",
+      "Аутичное выгорание описывают как состояние длительного истощения, потери функций и сниженной переносимости стимулов, которое развивается после хронического стресса и несоответствия требований среды возможностям человека. Оно может длиться месяцами. Это не официальный диагноз, который ставится по одному признаку, и не замена врачебной оценке.",
+      "Ключевая разница с обычной усталостью — масштаб и длительность. Отпуск на выходные не возвращает силы. Навыки, которые были автоматическими, требуют огромных усилий или временно исчезают. Человек может говорить меньше, хуже переносить свет и звук, терять интерес к тому, что раньше поддерживало.",
+      "Цикл обычно такой: нагрузки больше, чем ресурса; человек маскируется и терпит; сигналы истощения игнорируются; наступает срыв; затем попытка «взять себя в руки» и снова нагрузка. Выход из цикла начинается не с дисциплины, а с уменьшения требований. Иногда — с больничного, академического отпуска или пересмотра обязанностей.",
+      "Восстановление не линейно. Сначала может понадобиться просто спать и не принимать решений. Потом — вернуть базовые опоры: еду, воду, тишину, предсказуемый день. Только затем — небольшие задачи. Если сразу вернуться к прежнему темпу, велик риск нового срыва.",
+      "Что может помочь: временно снизить нагрузку, попросить помощь с бытом, сократить общение до безопасного минимума, убрать необязательные обязательства. Важно не «развлекать» себя через силу. Интересы, которые раньше заряжали, могут временно не работать — это нормально.",
+      "Маскинг стоит учитывать отдельно. Если человек весь день изображает нейротипичное поведение, восстановление без возможности снять маску идёт медленнее. Безопасное пространство, где не нужно играть роль, — не роскошь, а условие восстановления.",
+      "Помощь специалиста нужна, если есть мысли о самоповреждении, если состояние не меняется месяцами, если есть выраженная депрессия, тревога или проблемы с едой. Врач поможет исключить другие причины и обсудить лечение. Психотерапия может быть полезна, но подход должен учитывать аутизм, а не объяснять всё «неправильным мышлением».",
+      "Возвращаться к работе или учёбе лучше постепенно и с планом. Какие обязанности можно временно убрать? Где можно работать тише? Кто может проверить нагрузку через две недели? Что будет признаком, что пора снова снизить темп? Эти вопросы полезнее обещания «больше не доводить до такого».",
+      "Выгорание не делает человека слабым. Оно показывает, что нагрузка долго превышала доступный ресурс. Задача — не стать выносливее любой ценой, а собрать условия, в которых сил хватает на жизнь, а не только на то, чтобы дожить до вечера."
+    ],
+    sources: [
+      { label: "National Autistic Society — Autistic fatigue and burnout", url: "https://www.autism.org.uk/advice-and-guidance/mental-health/autistic-fatigue" },
+      { label: "Raymaker et al., 2020 — «Having all of your internal resources exhausted…»", url: "https://doi.org/10.1089/aut.2019.0079" }
+    ]
+  },
+  {
+    id: "alexithymia",
+    topic: "Тело и здоровье",
+    title: "Алекситимия: когда чувства есть, а слов для них нет",
+    intro: "Трудно назвать эмоцию или заметить голод — это не холодность и не отсутствие чувств.",
+    summary: [
+      "Алекситимия — трудность распознавать и описывать эмоции; она часто соседствует с аутизмом, но не является его обязательной частью.",
+      "Телесные сигналы могут быть слабыми или запутанными: голод, усталость и тревога ощущаются похоже.",
+      "Помогают конкретные телесные ориентиры, словарь ощущений и внешние напоминания, а не требование «просто почувствовать»."
+    ],
+    body: [
+      "Вопрос «что ты сейчас чувствуешь?» может поставить в тупик. Не потому, что чувств нет, а потому, что внутри нет готовой подписи. Есть напряжение в плечах, тяжесть в груди, желание уйти — но что это: тревога, злость, усталость или голод? Человек отвечает «нормально», хотя нормально ему не всегда.",
+      "Алекситимия — это трудность с распознаванием и описанием собственных эмоций. Она встречается и у людей без аутизма, и у аутичных людей, но не у всех. Исследования показывают, что эмоциональные трудности при аутизме часто связаны именно с сопутствующей алекситимией, а не с самим аутизмом. Это не диагноз, который ставится по одному вопросу.",
+      "Отдельный слой — интероцепция, восприятие сигналов тела. Голод, жажда, усталость, боль, позывы в туалет, возбуждение могут ощущаться слабо, с задержкой или не там, где ожидается. Человек замечает, что что-то не так, только когда силы уже на нуле. Иногда путает тревогу с голодом, а перегрузку — с болезнью.",
+      "Маскинг добавляет путаницы. С детства человек учится отвечать «нормально», потому что так принято, и не проверять, что происходит внутри. Внешне всё выглядит социально правильно, а связь с собственными сигналами слабеет. В какой-то момент человек понимает, что не знает, чего хочет, и это пугает.",
+      "Цена бывает практической. Пропущенная простуда, потому что «просто устал». Перегрузка, замеченная слишком поздно. Ссора, в которой человек не понял, что уже злился. Переедание или недоедание, потому что сигнал голода не считывается. Это не моральный провал, а разница в обработке сигналов.",
+      "Помогает не требование «быть внимательнее к себе», а конкретные опоры. Короткая проверка тела: стопы на полу, челюсть, плечи, живот, дыхание. Шкала от 0 до 10 для напряжения, усталости и голода. Список слов, которые вы реально используете: «сжато», «пусто», «гудит», «тянет». Не нужно сразу называть эмоцию — начните с ощущения.",
+      "Внешние напоминания тоже работают: будильник на обед, бутылка воды на видном месте, заметка после встречи «что изменилось в теле». Если эмоция приходит с задержкой, полезно возвращаться к событию позже: «что я чувствую сейчас, когда думаю об этом разговоре?». Это не выдумывание, а наблюдение.",
+      "В общении помогают фразы, которые не требуют точного названия: «мне нужно время, чтобы понять», «я замечаю напряжение, но пока не знаю почему», «давайте вернёмся к этому через час». Честная неопределённость лучше выдуманного ответа. Близким стоит говорить, что пауза — не холодность.",
+      "Если боль или болезнь остаются незамеченными, если есть проблемы с едой, если человек не может отличить опасное состояние от усталости или есть мысли о самоповреждении, нужна помощь. Специалист может работать с распознаванием ощущений, но обещаний быстро исправить алекситимию быть не должно. Подход подбирается индивидуально."
+    ],
+    sources: [
+      { label: "Kinnaird, Stewart & Tchanturia, 2019 — алекситимия при аутизме", url: "https://doi.org/10.1016/j.eurpsy.2018.09.004" },
+      { label: "NHS — Autism", url: "https://www.nhs.uk/conditions/autism/" }
+    ]
+  },
+  {
+    id: "transitions",
+    topic: "Понимание себя",
+    title: "Переходы: почему даже хорошие изменения стоят сил",
+    intro: "Смена планов, места и задач требует энергии — иногда больше, чем само дело.",
+    summary: [
+      "Переход — это не только событие, но и цепочка неизвестностей: что будет, кто там, как выйти.",
+      "Даже желанные изменения могут истощать, потому что требуют перестройки предсказуемого порядка.",
+      "Помогают предварительный просмотр, буфер времени, ритуал переключения и право восстановиться после."
+    ],
+    body: [
+      "Вроде бы приятное событие: встреча с другом, поездка, новая работа. Человек ждёт его, но накануне не может спать, а утром чувствует раздражение и желание всё отменить. Это не обязательно страх и не неблагодарность. Переход из одного состояния в другое требует перестройки, а перестройка стоит энергии.",
+      "Переход — это не одна точка, а последовательность. Нужно закончить предыдущее дело, представить новое место, вспомнить дорогу, подготовить вещи, выдержать неопределённость общения. Чем больше неизвестных, тем дороже переход. Даже смена задачи за компьютером может ощущаться как прыжок, если предыдущая ещё «не закрыта» в голове.",
+      "Аутичные люди часто описывают инерцию внимания: трудно начать, трудно переключиться, трудно остановиться. Это не упрямство. Мозг глубоко погружается в задачу, и выход из неё требует отдельного усилия. Если день состоит из сплошных переключений, к вечеру не остаётся ресурса ни на что.",
+      "Помогает предварительный просмотр. Посмотреть фотографии места, маршрут, расписание, список участников. Заранее решить, что надеть, что взять, где будете сидеть и как выйдете. Не для того, чтобы всё контролировать, а чтобы уменьшить количество неизвестных. Для некоторых достаточно мысленно пройти путь; другим нужна бумажная схема.",
+      "Буфер между делами — не роскошь. Если встреча заканчивается в 15:00, а следующая начинается в 15:10, переход почти невозможен. Пятнадцать-тридцать минут тишины позволяют закрыть предыдущую задачу и подготовиться к следующей. Если буфера нет, его стоит создать хотя бы на одном участке дня.",
+      "Ритуал переключения может быть простым: закрыть вкладки, записать, на чём остановились, встать, попить воды, произнести «следующее — …». Для перехода между местами помогает один и тот же маршрут или музыка. Для возвращения домой — десять минут без задач. Это сигналы, по которым тело понимает, что этап закончился.",
+      "После изменения нужно время на восстановление. Даже если событие было хорошим. Человек может прийти домой и не хотеть говорить, а на следующий день чувствовать себя разбитым. Это не означает, что было плохо. Это означает, что переход был дорогим. Планировать отдых после, а не только до, — честнее.",
+      "Когда стоит обращаться за помощью: если изменение планов вызывает панику, если человек избегает всего нового и жизнь сужается, если ритуалы занимают часы и мешают работе, если переходы сопровождаются агрессией к себе или другим. Специалист может помочь с тревогой и гибкостью, не требуя «просто расслабиться»."
+    ],
+    sources: [
+      { label: "National Autistic Society — Transitions", url: "https://www.autism.org.uk/advice-and-guidance/topics/transitions" },
+      { label: "NHS — Autism", url: "https://www.nhs.uk/conditions/autism/" }
+    ]
+  },
+  {
+    id: "paperwork",
+    topic: "Функции и время",
+    title: "Бумаги, звонки и очереди: как не утонуть",
+    intro: "Административные дела требуют памяти, решимости и терпения — и часто откладываются до последнего.",
+    summary: [
+      "Бюрократия перегружает рабочую память и требует переходов между звонками, формами и ожиданием.",
+      "Помогает разбить дело на физические шаги, записывать разговор и просить письменное подтверждение.",
+      "Крайние сроки и юридические последствия — причина не тянуть в одиночку, а искать профильную помощь."
+    ],
+    body: [
+      "Конверт с официальным штампом лежит на столе неделю. Человек знает, что внутри что-то важное, но открыть не может. Не потому, что не понимает последствий. Наоборот: чем важнее, тем сильнее паралич. Телефонный звонок кажется ещё хуже: меню, очередь, необходимость объяснять ситуацию незнакомому человеку.",
+      "Административная задача редко бывает одной задачей. Это найти документ, вспомнить номер, позвонить, дождаться, записать, отправить, проверить ответ. Каждый шаг требует переключения и удержания в голове. При трудностях с исполнительными функциями это не «простое дело», а цепочка, которая рассыпается.",
+      "Первый шаг — сделать цепочку видимой. Не «разобраться с бумагами», а «вскрыть конверт», «сфотографировать первую страницу», «выписать номер договора», «позвонить по номеру». Один физический шаг, который можно сделать за пять минут. Следующий шаг пишется рядом. Так задача перестаёт быть облаком.",
+      "Для звонка помогает короткий сценарий на бумаге: кто вы, зачем звоните, какой номер или дата нужны, какой вопрос задать. Записывайте имя оператора, время и суть ответа. Если не поняли — попросите повторить или сказать проще. Это нормально. Можно заранее сказать: «Мне нужно записать, говорите, пожалуйста, чуть медленнее».",
+      "Письменные каналы часто легче. Если есть чат или почта, просите подтверждение там. После звонка отправьте короткое письмо: «Мы договорились о…, проверьте, пожалуйста». Это создаёт след и снижает нагрузку на память. Не все вопросы можно решить письменно, но многие — да.",
+      "Документы стоит хранить в одном месте: папка, сканы, список текущих дел с датами. Напоминание за неделю до срока и за день. Не полагайтесь на память после утомительного дня. Внешняя система не делает человека «неорганизованным»; она компенсирует нагрузку.",
+      "Осторожность с деньгами и персональными данными обязательна. Не сообщайте коды из сообщений, пароли и данные карты по телефону, если звонящий сам просит их. Проверяйте номер на официальном сайте, а не по ссылке из письма. Если требуют срочно заплатить, положите трубку и проверьте информацию отдельно.",
+      "Если дело касается долгов, жилья, льгот или суда, не оставайтесь с ним один на один. Есть бесплатные консультации, юридические службы и организации, которые помогают с административными процедурами. Просить помощи здесь — не беспомощность, а способ не пропустить срок.",
+      "Эта статья не юридическая консультация: правила зависят от страны и ситуации. Но один принцип универсален: чем выше ставки, тем важнее не героически тянуть, а найти человека или службу, которая проверит следующий шаг."
+    ],
+    sources: [
+      { label: "National Autistic Society — Benefits and money", url: "https://www.autism.org.uk/advice-and-guidance/benefits-and-money" },
+      { label: "NHS — Autism", url: "https://www.nhs.uk/conditions/autism/" }
+    ]
+  },
+  {
+    id: "friendship",
+    topic: "Общение и близкие",
+    title: "Дружба, которую выдерживает энергия",
+    intro: "Можно хотеть близости и при этом не выдерживать частых встреч. Это не противоречие.",
+    summary: [
+      "Дружба не обязана выглядеть как ежедневная переписка: у разных людей разный ритм и способы выражать привязанность.",
+      "Помогают общие занятия, предсказуемые встречи и прямые договорённости о частоте контакта.",
+      "Границы и честное «мне нужно меньше» защищают отношения лучше, чем молчаливое исчезновение."
+    ],
+    body: [
+      "После встречи с друзьями человек чувствует не тепло, а истощение. На следующий день не отвечает в чате, потому что даже открыть сообщение тяжело. Друзья обижаются: «ты пропал». Он не пропал — он восстанавливается. Но объяснить это вовремя не хватает сил.",
+      "Дружба бывает разной. Кто-то переписывается каждый день, кто-то встречается раз в месяц и чувствует близость. Кто-то любит шумные компании, кто-то — параллельное молчание за одним столом. Ни один формат не является правильным. Проблема начинается, когда ожидания не совпадают, а проговорить их не получается.",
+      "При аутизме общение может требовать больше ресурса: следить за интонацией, подбирать ответ, выдерживать свет и шум, понимать намёки. Это не отсутствие интереса. Иногда человеку проще писать, чем говорить; проще встретиться один на один, чем в группе; проще заниматься общим делом, чем «просто общаться».",
+      "Знакомства часто возникают не из светской беседы, а из повторяющегося контекста: курс, клуб, работа, волонтёрство, игра. Общее занятие даёт тему и снижает давление. Не нужно становиться обаятельнее. Достаточно оказаться в одном месте несколько раз и заметить людей, с которыми спокойно.",
+      "Поддерживать связь помогают маленькие предсказуемые жесты: голосовое сообщение вместо звонка, открытка, ссылка «вспомнил о тебе», короткая встреча с заранее известным концом. Договорённость «давай раз в месяц, и если не получится — просто перенесём» снимает вину и делает дружбу устойчивее.",
+      "Границы — часть дружбы, а не её отсутствие. Можно сказать: «Я не могу отвечать сразу, но я рад тебе», «Мне нужно уйти через час», «Давай не обниматься, мне так спокойнее». Если человек уважает это — хороший знак. Если обесценивает, давит или высмеивает — это информация.",
+      "Конфликты стоит прояснять прямо и без угадывания. «Мне показалось, ты обиделся, когда я ушёл раньше. Это так?» Лучше, чем неделями анализировать переписку. Письменная форма может помочь: она даёт время сформулировать и не теряет смысл в интонации.",
+      "Одиночество — не приговор и не доказательство того, что с человеком что-то не так. Иногда нужен более подходящий круг, а не больше людей. Группы по интересам, сообщества аутичных взрослых, занятия, где не требуется светская беседа. И иногда — помощь специалиста, если боль от изоляции слишком сильная.",
+      "Не каждая дружба выдерживает ваши ограничения, и это печально. Но отношения, в которых можно быть собой и говорить «мне нужно меньше», обычно оказываются прочнее тех, где приходится постоянно играть роль."
+    ],
+    sources: [
+      { label: "National Autistic Society — Making friends: a guide for autistic adults", url: "https://www.autism.org.uk/advice-and-guidance/family-life-and-relationships/making-friends/autistic-adults" },
+      { label: "National Autistic Society — Socialising and relationships", url: "https://www.autism.org.uk/advice-and-guidance/family-life-and-relationships" }
+    ]
+  }
+];
+
+
 /* ===== js/content/articles.js ===== */
 const topics = [
   "Понимание себя",
@@ -1979,8 +2390,169 @@ const articles = [
   ...maskingArticles,
   ...bodyArticles,
   ...peopleArticles,
-  ...execArticles
+  ...execArticles,
+  ...gapArticles
 ];
+
+
+/* ===== js/content/article-summaries.js ===== */
+const articleSummaries = {
+  "audhd": [
+    "Аутизм требует предсказуемости, СДВГ — новизны, и оба запроса идут от одного человека.",
+    "Переговоры между режимом и свободой забирают силы, поэтому к вечеру дела не сдвигаются.",
+    "Помогает план с люфтом, внешняя память и разрешение менять планы без чувства провала."
+  ],
+  "avoidance": [
+    "Отказ от встречи бывает реакцией на шум и свет либо на страх осуждения — причины разные.",
+    "Избегание подкрепляется мгновенным облегчением, и список доступных мест постепенно сужается.",
+    "Сенсорную перегрузку снимает снижение стимулов, тревогу — только маленький шаг навстречу."
+  ],
+  "autism-vs-trauma": [
+    "Уход и раздражительность при перегрузке и при травме выглядят одинаково, но запускаются по-разному.",
+    "Перегрузку разряжает среда, а травму включает сигнал, связанный с прошлым опытом.",
+    "Понять механизм помогает вопрос о том, что именно разряжает: тишина, выход или безопасный человек."
+  ],
+  "waiting-room": [
+    "Годы уходят на ожидание состояния, в котором наконец можно будет жить полноценно.",
+    "Восстановление становится условием жизни, а расход сил при этом не уменьшается.",
+    "Помогает сделать день дешевле по ресурсу и планировать отдых заранее, а не как награду."
+  ],
+  "audhd-women": [
+    "Девочки рано осваивают маску: копируют поведение, прячут стимы и выглядят «нормально».",
+    "Ярлыки «скромная», «чувствительная», «перфекционистка» и высокая успеваемость скрывают аутизм.",
+    "Помогает смотреть на смысл поведения, пересматривать ранние эпизоды и искать знающего специалиста."
+  ],
+  "unnoticeable": [
+    "Отмена планов, уход в себя и резкость часто читаются как равнодушие, хотя это истощение.",
+    "Поздняя реакция на чужую эмоцию объясняется тем, что понимание приходит раньше чувства.",
+    "Помогает объяснять конкретной просьбой и возвращаться после ухода коротким сообщением."
+  ],
+  "worst-case": [
+    "Нейтральная фраза запускает цепочку катастроф, и человек изматывается ещё до разговора.",
+    "Петлю питает неопределённость, поэтому уточнение часто снимает часы тревоги.",
+    "Помогает выписать мысль рядом с фактами, искать альтернативы и не решать важное на пике."
+  ],
+  "childish": [
+    "Предмет комфорта, коллекция и жевание — способы регулировать напряжение, а не незрелость.",
+    "Мелтдаун и шатдаун со стороны похожи на детскую истерику, отсюда ярлык «ребёнок».",
+    "Помогает объяснять близким одной фразой и не выглядеть взрослым ценой постоянного напряжения."
+  ],
+  "sensory": [
+    "Перегрузка накапливается из суммы сигналов, а не приходит от одного громкого звука.",
+    "Порог меняется день ото дня и зависит от сна, голода и того, сколько вы уже выдержали.",
+    "Помогает заранее решить, когда выйдете, и держать под рукой наушники, беруши и воду."
+  ],
+  "tired": [
+    "Усталость копится из среды и маскинга, поэтому обычный день может вымотать сильнее похода.",
+    "Скроллинг и новости ощущаются отдыхом, но мозг продолжает обрабатывать информацию.",
+    "Помогает уменьшать утечки сил и ставить восстановление в календарь как встречу."
+  ],
+  "meltdown": [
+    "Срыв выглядит внезапным, но это переполненная чашка из недосыпа, шума и решений.",
+    "Требование объяснить причину добавляет ещё одну каплю, потому что речь страдает первой.",
+    "Помогает снизить стимулы, удлинить выдох и уходить на пять минут по заготовленной фразе."
+  ],
+  "shutdown": [
+    "В шатдауне речь и мысли замедляются не из обиды, а из-за перегрузки нервной системы.",
+    "Давление и несколько вопросов сразу удлиняют шатдаун, тишина и время его сокращают.",
+    "Помогает заранее договориться о сигнале и написать «я не могу говорить, но я здесь»."
+  ],
+  "selective-mutism": [
+    "Избирательный мутизм — тревожное расстройство: в одних ситуациях голос есть, в других пропадает.",
+    "Человек не отказывается говорить, а замирает ожиданием речи, и контраст ситуаций подтверждает это.",
+    "Помогает отсутствие давления, письменная форма и постепенное расширение ситуаций со специалистом."
+  ],
+  "masking": [
+    "Маскинг — постоянный контроль лица, голоса и разговора, который идёт одновременно с беседой.",
+    "После долгого маскинга приходит пустота, раздражение и вопрос «кто я без маски».",
+    "Помогает заранее решать, сколько вы пробудете, и планировать восстановление как гигиену."
+  ],
+  "body-under-mask": [
+    "Тело платит за маскинг напряжением плеч, шеи и челюсти, хотя снаружи человека не видно.",
+    "Стрессовые реакции подавляются, чтобы не выдать себя, и возвращаются головной болью и бессонницей.",
+    "Помогает замечать напряжение в моменте и снижать нагрузку тогда же, а не после."
+  ],
+  "unmask-mistake": [
+    "Резкий отказ от маски оставляет человека без навыка, который ему пока нужен.",
+    "Снимать маску безопаснее слоями: сначала наедине, потом с близкими, потом в широких ситуациях.",
+    "Помогает конкретная просьба вместо объявления диагноза и выбор среды, где есть выход."
+  ],
+  "after-recognition": [
+    "После узнавания маска становится заметной и переносится тяжелее, чем на автопилоте.",
+    "Появляется горе о потерянных годах и борьба между потребностью быть собой и быть в безопасности.",
+    "Помогает снимать маску на пять процентов в одной ситуации и выбирать, где играть нужно."
+  ],
+  "body-signals": [
+    "Голод, жажда и усталость замечаются по последствиям: раздражению, дрожи, головной боли.",
+    "В гиперфокусе потребности не доходят до сознания, и тело просит не словами.",
+    "Помогает проверять себя по внешним ориентирам и вести дневник самочувствия."
+  ],
+  "health": [
+    "Аутизм часто идёт рядом со сном, тревогой, депрессией и проблемами с желудком.",
+    "Эти состояния нужно проверять и лечить отдельно, а не списывать на особенности.",
+    "Помогает найти врача, который не объясняет всё одним словом, и начинать с того, что подпитывает остальное."
+  ],
+  "physical-signs": [
+    "По внешности аутизм не определяется, хотя некоторые особенности встречаются чаще.",
+    "Гибкость суставов и необычные болевые пороги добавляют усталость, а не подтверждают диагноз.",
+    "Помогает использовать эти знания для заботы о теле, а не для самодиагностики по одному признаку."
+  ],
+  "talk-as-task": [
+    "Беседа — задача с несколькими потоками, поэтому даже приятный разговор отнимает силы.",
+    "Неопределённость в разговоре заставляет мозг предсказывать вместо того, чтобы слушать.",
+    "Помогает задавать рамки встречи заранее и выбирать переписку, когда так честнее и дешевле."
+  ],
+  "eye-contact": [
+    "Взгляд в глаза требует читать мимику и слушать одновременно, поэтому часть смысла теряется.",
+    "Отведённый взгляд часто принимают за неуважение, хотя он помогает сосредоточиться.",
+    "Помогает объяснить заранее и смотреть на переносицу или рот вместо прямого контакта."
+  ],
+  "love": [
+    "Привязанность проявляется действиями и мелочами, а не словами и звонками без повода.",
+    "Молчаливое время рядом и подробный рассказ о своём интересе — тоже знаки близости.",
+    "Помогает спрашивать, как человек показывает важное, и говорить о своих потребностях прямо."
+  ],
+  "kids": [
+    "Слёзы из-за сломанного карандаша часто оказываются последней каплей накопившегося дня.",
+    "Обращённая речь может не дойти, если ребёнок глубоко погружён в своё занятие.",
+    "Помогает предупреждать о переходах и объяснять правила коротко, сохраняя при этом границы."
+  ],
+  "double-empathy": [
+    "Непонимание возникает на стыке двух способов считывать сигналы, а не у одного человека.",
+    "Аутичный человек может хорошо понимать аутичных и хуже неаутичных, и наоборот.",
+    "Помогает договариваться о прямых правилах и проверять понимание вместо намёков."
+  ],
+  "mixed-couple": [
+    "Конфликты в паре часто не про любовь, а про разницу в энергии и способах общения.",
+    "Работает обмен: одному тишина по договорённости, другому — не читать усталость как отказ.",
+    "Помогает правило «сначала пауза, потом разговор» и отдельные способы восстанавливаться каждому."
+  ],
+  "rude": [
+    "Прямота и короткие ответы читаются как грубость, хотя правил смягчения человек не знал.",
+    "Молчание принимают за пренебрежение, хотя за ним бывает шатдаун или нехватка сил.",
+    "Помогает добавить нейтральные формулы, вернуть встречный вопрос и предупредить один раз."
+  ],
+  "questions-back": [
+    "Встречный вопрос держит контакт, но выпадает первым, когда внимание уходит на ответ.",
+    "Со стороны это похоже на эгоцентризм, и люди постепенно перестают делиться.",
+    "Помогает алгоритм «ответил — переспроси», заготовки вопросов и напоминания о датах."
+  ],
+  "monotropism": [
+    "Монотропный фокус захватывает почти целиком, и время с едой ускользает незаметно.",
+    "Переключение стоит дорого, потому что мозгу нужно заново собрать контекст.",
+    "Помогает время без прерываний, будильники и короткая запись о том, где вы остановились."
+  ],
+  "motivation": [
+    "Задачу невозможно начать не из-за лени, а из-за высокой цены входа.",
+    "Запуск, переключение и завершение — разные задачи, и каждая стоит ресурса.",
+    "Помогает выписать шаги, определить критерий «готово» и замерять реальное время дел."
+  ],
+  "open-loops": [
+    "Незавершённое дело продолжает занимать место в голове и тянет внимание даже на отдыхе.",
+    "Человек берётся за самое трудное и застревает, а мелкие дела копятся и давят.",
+    "Помогает начать с лёгкого, дать мозгу тишину и записывать следующий шаг по каждому делу."
+  ]
+};
 
 
 /* ===== js/search.js ===== */
@@ -2092,6 +2664,12 @@ const router = {
 
   render() {
     const { path, params } = this.parse();
+    const base = path.replace(/-item$/, "");
+    const hidden = Array.isArray(settings.data.hiddenSections) ? settings.data.hiddenSections : [];
+    if (base !== "home" && base !== "settings" && hidden.includes(base)) {
+      location.replace("#/home");
+      return;
+    }
     const view = this.routes[path] || this.routes.home;
     this.current = this.routes[path] ? path : "home";
     const main = document.querySelector("#main");
@@ -2121,9 +2699,23 @@ const router = {
       if (active) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    const current = document.querySelector(".nav-i.active");
+    if (current) {
+      const group = current.closest(".nav-group");
+      if (group && !group.classList.contains("open")) {
+        group.classList.add("open");
+        group.querySelector(".nav-g")?.setAttribute("aria-expanded", "true");
+      }
+    }
     const crumb = document.querySelector("#crumb");
     const active = document.querySelector(".nav-i.active");
-    if (crumb) crumb.textContent = active ? active.textContent.trim() : "Тихо";
+    const crumbMap = {
+      "articles-item": "Статьи",
+      "scenarios-item": "Сценарии",
+      crisis: "Срочная помощь",
+      card: "Для близкого"
+    };
+    if (crumb) crumb.textContent = active ? active.textContent.trim() : crumbMap[this.current] || "Тихо";
   },
 
   start() {
@@ -2153,6 +2745,38 @@ function homeView(root) {
     </details>`
     : "";
 
+  const journal = storage.get("journal", []);
+  const stateLog = storage.get("stateLog", []);
+  let hasNotes = false;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith("tiho:scNote:")) {
+        hasNotes = true;
+        break;
+      }
+    }
+  } catch {
+    hasNotes = false;
+  }
+  const hasData =
+    (Array.isArray(journal) && journal.length > 0) ||
+    (Array.isArray(stateLog) && stateLog.length > 0) ||
+    hasNotes;
+  const day = 24 * 60 * 60 * 1000;
+  const lastBackup = Number(storage.get("lastBackup", 0)) || 0;
+  const backupSnoozed = Number(storage.get("backupSnoozed", 0)) || 0;
+  const showBackup =
+    hasData &&
+    (!lastBackup || Date.now() - lastBackup > 90 * day) &&
+    (!backupSnoozed || Date.now() - backupSnoozed > 30 * day);
+  const backupBlock = showBackup
+    ? `<div class="backup-note" id="backupNote">
+        <span>Записи хранятся только в этом браузере. Скачайте копию, чтобы не потерять их при очистке данных.</span>
+        <span class="backup-actions"><a class="btn ghost" href="#/settings">Резервная копия</a><button class="link-btn" type="button" id="backupLater">Позже</button></span>
+      </div>`
+    : "";
+
   const last = storage.get("lastScenario", null);
   const lastScenario = last && scenarios.find((s) => s.id === last.id);
   const lastBlock = lastScenario
@@ -2163,8 +2787,24 @@ function homeView(root) {
       </a>`
     : "";
 
-  const primaryTiles = pickHomeTiles(settings.data.homeTiles)
-    .map((path) => homeTools.find((t) => t.path === path));
+  const hidden = Array.isArray(settings.data.hiddenSections) ? settings.data.hiddenSections : [];
+  const preferred = pickHomeTiles(settings.data.homeTiles).filter((path) => !hidden.includes(path));
+  const fallback = homeTools.map((t) => t.path).filter((path) => !hidden.includes(path));
+  const tilePaths = [...preferred, ...fallback].filter((path, i, all) => all.indexOf(path) === i).slice(0, 2);
+  const primaryTiles = tilePaths.map((path) => homeTools.find((t) => t.path === path)).filter(Boolean);
+  const more = [
+    ["focus", "Таймеры"],
+    ["journal", "Записи"],
+    ["state", "Состояние"],
+    ["anxiety", "Тревожность"],
+    ["adhd", "СДВГ"],
+    ["facts", "Факты"],
+    ["glossary", "Словарь"],
+    ["library", "Библиотека"],
+    ["card", "Для близкого"],
+    ["articles", "Статьи"],
+    ["help", "Помощь и границы"]
+  ].filter(([path]) => !hidden.includes(path));
 
   root.innerHTML = `
     ${pageHeader("Тихо", "Одно действие за раз. Выйти можно в любой момент.")}
@@ -2181,26 +2821,22 @@ function homeView(root) {
         .map((t) => `<a class="tile" href="#/${t.path}"><b>${escapeHtml(t.title)}</b><span>${escapeHtml(t.desc)}</span></a>`)
         .join("")}
     </div>
+    <p class="note home-tune"><a href="#/settings">Настроить главную</a></p>
     ${planBlock}
+    ${backupBlock}
     <details class="home-more">
       <summary>Все инструменты</summary>
       <div class="more-links">
-        <a href="#/focus">Таймеры</a>
-        <a href="#/journal">Записи</a>
-        <a href="#/state">Состояние</a>
-        <a href="#/anxiety" data-simple-hide>Тревожность</a>
-        <a href="#/adhd" data-simple-hide>СДВГ</a>
-        <a href="#/facts" data-simple-hide>Факты</a>
-        <a href="#/glossary" data-simple-hide>Словарь</a>
-        <a href="#/library" data-simple-hide>Библиотека</a>
-        <a href="#/card">Для близкого</a>
-        <a href="#/articles">Статьи</a>
-        <a href="#/help">Помощь и границы</a>
+        ${more.map(([path, label]) => `<a href="#/${path}"${["anxiety", "adhd", "facts", "glossary", "library"].includes(path) ? " data-simple-hide" : ""}>${escapeHtml(label)}</a>`).join("")}
         <a href="#/settings">Настройки</a>
       </div>
     </details>`;
 
   root.querySelector("[data-open-overload]").onclick = () => window.__tiho.openOverload();
+  root.querySelector("#backupLater")?.addEventListener("click", () => {
+    storage.set("backupSnoozed", Date.now());
+    root.querySelector("#backupNote")?.remove();
+  });
 }
 
 
@@ -2853,6 +3489,40 @@ function practicesView(root) {
         </div>
         <p class="caveat">Если запахи недоступны или неприятны — пропустите. Если становится хуже или вы отключаетесь — остановитесь.</p>
       </div>
+
+      <div class="card">
+        <h2>Упереться в стену</h2>
+        <p>Давление помогает телу вернуться в «здесь». Без усилия через боль.</p>
+        <ul class="ul">
+          <li><span class="num">1</span><span>Встаньте рядом со стеной, ноги на ширине плеч.</span></li>
+          <li><span class="num">2</span><span>Положите ладони на стену и медленно надавите, будто хотите сдвинуть её.</span></li>
+          <li><span class="num">3</span><span>Держите пять–десять секунд, выдохните и отпустите. Повторите два-три раза.</span></li>
+        </ul>
+        <p class="caveat">Если болит плечо, запястье или становится дурно — остановитесь. Сила давления должна быть комфортной.</p>
+      </div>
+
+      <div class="card">
+        <h2>Прохладная вода</h2>
+        <p>Смена температуры — сильный сигнал, который может прервать поток мыслей.</p>
+        <ul class="ul">
+          <li><span class="num">1</span><span>Включите воду комфортной прохлады, не ледяную.</span></li>
+          <li><span class="num">2</span><span>Подержите запястья под водой двадцать–тридцать секунд.</span></li>
+          <li><span class="num">3</span><span>Если нормально — умойте лицо или приложите мокрое полотенце к щекам.</span></li>
+        </ul>
+        <p class="caveat">Не используйте лёд и не погружайте лицо в воду. Остановитесь при онемении, боли, сердечных симптомах или холодовой аллергии.</p>
+      </div>
+
+      <div class="card">
+        <h2>Потянуться</h2>
+        <p>Медленное движение без цели «размяться как следует».</p>
+        <ul class="ul">
+          <li><span class="num">1</span><span>Поднимите плечи к ушам, задержите на вдохе и отпустите с выдохом.</span></li>
+          <li><span class="num">2</span><span>Сцепите руки перед собой, округлите спину и потянитесь вперёд.</span></li>
+          <li><span class="num">3</span><span>Наклоните голову в сторону, к плечу, без давления рукой. Поменяйте сторону.</span></li>
+          <li><span class="num">4</span><span>Потянитесь вверх всем телом, затем встряхните кисти.</span></li>
+        </ul>
+        <p class="caveat">Не тяните до боли и не делайте резких движений. При травме или головокружении выберите другую практику.</p>
+      </div>
     </div>
 
     <div class="exitbox" style="margin-top:16px"><b>Останавливаться в любой момент нормально.</b> Это завершённая практика, а не провал.</div>`;
@@ -3341,6 +4011,51 @@ function factsView(root) {
 /* ===== js/views/articles.js ===== */
 
 
+
+const RELATED = {
+  "Понимание себя": [
+    ["state", "Отметить состояние"],
+    ["practices", "Практики на минуту"],
+    ["phrases", "Фразы на случай"]
+  ],
+  "Энергия и перегрузка": [
+    ["practices", "Практики на минуту"],
+    ["focus", "Таймеры"],
+    ["crisis", "Срочная помощь"]
+  ],
+  "Маскинг и узнавание": [
+    ["phrases", "Фразы на случай"],
+    ["state", "Отметить состояние"],
+    ["articles", "Другие статьи"]
+  ],
+  "Тело и здоровье": [
+    ["scenarios/doctor", "Приём у врача"],
+    ["state", "Отметить состояние"],
+    ["journal", "Записи"]
+  ],
+  "Общение и близкие": [
+    ["scenarios/meeting", "Рабочая встреча"],
+    ["phrases", "Фразы на случай"],
+    ["card", "Для близкого"]
+  ],
+  "Функции и время": [
+    ["focus", "Таймеры"],
+    ["journal", "Записи"],
+    ["scenarios/queue", "Ожидание в очереди"]
+  ]
+};
+
+function shortOf(a) {
+  const own = Array.isArray(a.summary) ? a.summary.filter((x) => typeof x === "string" && x.trim()) : [];
+  const shared = Array.isArray(articleSummaries[a.id]) ? articleSummaries[a.id] : [];
+  return (own.length ? own : shared).slice(0, 3);
+}
+
+function readingMinutes(a) {
+  const words = [a.title, a.intro, ...a.body].join(" ").split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 170));
+}
+
 function card(a) {
   return `
         <article class="card">
@@ -3371,25 +4086,73 @@ function articleView(root, [id]) {
     location.replace("#/articles");
     return;
   }
+
+  const short = shortOf(a);
+  const related = RELATED[a.topic] || [];
+  const canListen = canSpeak();
+
   root.innerHTML = `
     <div class="article-page">
     ${pageHeader(a.title, escapeHtml(a.intro), "articles")}
+    <div class="article-tools">
+      ${canListen ? '<button class="btn" id="artSpeak" type="button">Слушать статью</button>' : ""}
+      <span class="note">≈ ${readingMinutes(a)} мин чтения</span>
+    </div>
+    ${
+      short.length
+        ? `<div class="article-short">
+            <h2 class="article-short-h"><span>Коротко</span><span class="note">без подробностей</span></h2>
+            <ul>${short.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
+          </div>`
+        : ""
+    }
     <article class="card article-body">
       <p class="note article-topic">${escapeHtml(a.topic)}</p>
       ${a.body.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
       <p class="note article-boundary">Это образовательный текст, не диагностика и не замена специалисту.</p>
       ${
         a.sources && a.sources.length
-          ? `<div class="article-src"><b>Источники</b><ul>${a.sources
-              .map(
-                (s) =>
-                  `<li><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)}</a></li>`
-              )
-              .join("")}</ul></div>`
+          ? `<div class="article-src"><b>Источники</b>
+              <p class="note">Ссылки ведут на первоисточники. Текст — пересказ, а не медицинская рекомендация.</p>
+              <ul>${a.sources
+                .map(
+                  (s) =>
+                    `<li><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)}</a></li>`
+                )
+                .join("")}</ul></div>`
+          : ""
+      }
+      ${
+        related.length
+          ? `<div class="article-related"><b>Может пригодиться</b>
+              <div class="row tight">${related
+                .map(([path, label]) => `<a class="btn" href="#/${path}">${escapeHtml(label)}</a>`)
+                .join("")}</div>
+            </div>`
           : ""
       }
     </article>
     </div>`;
+
+  const speakBtn = root.querySelector("#artSpeak");
+  if (speakBtn) {
+    speakBtn.onclick = () => {
+      const text = [
+        a.title + ".",
+        a.intro,
+        short.length ? "Коротко." : "",
+        ...short,
+        "Подробнее.",
+        ...a.body,
+        "Это образовательный текст, не диагностика и не замена специалисту."
+      ]
+        .filter(Boolean)
+        .join(" ");
+      speak(text, speakBtn);
+    };
+  }
+
+  return () => stopSpeaking();
 }
 
 
@@ -3693,6 +4456,7 @@ function cardView(root) {
 
 
 
+
 const PREFIX = "tiho:";
 
 function collectData() {
@@ -3739,8 +4503,17 @@ function validateBackup(data) {
       if (v.theme != null && !["light", "calm", "dark"].includes(v.theme)) throw new Error("тема");
       if (v.contrast != null && !["normal", "high"].includes(v.contrast)) throw new Error("контраст");
       if (v.simple != null && typeof v.simple !== "boolean") throw new Error("простой режим");
-      if (v.homeTiles != null && (!Array.isArray(v.homeTiles) || v.homeTiles.some((x) => typeof x !== "string"))) {
+      if (v.homeTiles != null && (!Array.isArray(v.homeTiles) || v.homeTiles.length > 4 || v.homeTiles.some((x) => typeof x !== "string"))) {
         throw new Error("плитки главной");
+      }
+      if (v.effects != null && !["full", "reduced"].includes(v.effects)) throw new Error("эффекты");
+      if (v.font != null && !["standard", "plain"].includes(v.font)) throw new Error("шрифт");
+      if (v.leading != null && !["normal", "loose"].includes(v.leading)) throw new Error("интервал");
+      if (v.reading != null && !["wide", "narrow"].includes(v.reading)) throw new Error("ширина текста");
+      if (v.hiddenSections != null) {
+        if (!Array.isArray(v.hiddenSections) || v.hiddenSections.some((x) => typeof x !== "string")) {
+          throw new Error("скрытые разделы");
+        }
       }
     } else if (k === "tiho:crisis") {
       if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("номер помощи");
@@ -3758,6 +4531,8 @@ function settingsView(root) {
   const d = settings.data;
   const c = crisis.get();
   const homeTiles = pickHomeTiles(d.homeTiles);
+  const hidden = new Set(Array.isArray(d.hiddenSections) ? d.hiddenSections : []);
+  const hideItems = ui.nav.filter((i) => !["home", "settings"].includes(i.path));
 
   root.innerHTML = `
     ${pageHeader("Настройки", "Сохраняются только в этом браузере.")}
@@ -3795,20 +4570,65 @@ function settingsView(root) {
         </div>
       </div>
       <div class="field">
+        <label>Эффекты</label>
+        <div class="seg" role="group" aria-label="Эффекты">
+          <button type="button" data-effects="full" aria-pressed="${d.effects !== "reduced"}">Полные</button>
+          <button type="button" data-effects="reduced" aria-pressed="${d.effects === "reduced"}">Меньше</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Шрифт</label>
+        <div class="seg" role="group" aria-label="Шрифт">
+          <button type="button" data-font="standard" aria-pressed="${d.font !== "plain"}">Обычный</button>
+          <button type="button" data-font="plain" aria-pressed="${d.font === "plain"}">Простой</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Межстрочный интервал</label>
+        <div class="seg" role="group" aria-label="Межстрочный интервал">
+          <button type="button" data-leading="normal" aria-pressed="${d.leading !== "loose"}">Обычный</button>
+          <button type="button" data-leading="loose" aria-pressed="${d.leading === "loose"}">Свободный</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Ширина текста статьи</label>
+        <div class="seg" role="group" aria-label="Ширина текста статьи">
+          <button type="button" data-reading="wide" aria-pressed="${d.reading !== "narrow"}">Широкая</button>
+          <button type="button" data-reading="narrow" aria-pressed="${d.reading === "narrow"}">Уже</button>
+        </div>
+      </div>
+      <div class="field">
         <label>Простой режим</label>
         <div class="seg" role="group" aria-label="Простой режим">
           <button type="button" data-simple="false" aria-pressed="${!d.simple}">Выкл</button>
           <button type="button" data-simple="true" aria-pressed="${Boolean(d.simple)}">Вкл</button>
         </div>
       </div>
-      <p class="note" style="margin:8px 0 0">Скрывает «Тревожность», «СДВГ», «Факты», «Словарь» и «Библиотеку» — остаются основные инструменты.</p>
+      <p class="note" style="margin:8px 0 0">Скрывает «Тревожность», «СДВГ», «Факты», «Словарь» и «Библиотеку» — остаются основные инструменты. Отдельные разделы можно убрать ниже.</p>
+    </div>
+
+    <h2 class="sec-h">Разделы</h2>
+    <div class="card">
+      <p class="note" style="margin:0 0 10px">Снимите галочку, чтобы убрать раздел из меню. «Домой» и «Настройки» остаются всегда.</p>
+      <div class="check-grid">
+        ${hideItems
+          .map(
+            (i) => `
+          <label class="check-row">
+            <input type="checkbox" data-show-section="${i.path}"${hidden.has(i.path) ? "" : " checked"}>
+            <span><b>${escapeHtml(i.label)}</b><small>${escapeHtml(i.group || "")}</small></span>
+          </label>`
+          )
+          .join("")}
+      </div>
+      <p class="note" id="hideState"></p>
     </div>
 
     <h2 class="sec-h">Главная</h2>
     <div class="card">
-      <p class="note" style="margin:0 0 10px">Четыре плитки, которые видны сразу. Остальное — в «Все инструменты».</p>
+      <p class="note" style="margin:0 0 10px">Две плитки, которые видны сразу. Остальное — в «Все инструменты».</p>
       <div class="home-tile-grid">
-        ${[0, 1, 2, 3]
+        ${[0, 1]
           .map(
             (i) => `
           <label class="field col">
@@ -3822,7 +4642,7 @@ function settingsView(root) {
           )
           .join("")}
       </div>
-      <p class="note" id="homeTilesState">Порядок можно менять.</p>
+      <p class="note" id="homeTilesState">Порядок можно менять. Скрытые разделы не появятся на главной.</p>
     </div>
 
     <h2 class="sec-h">Приложение</h2>
@@ -3868,6 +4688,7 @@ function settingsView(root) {
         <button class="btn ghost" type="button" id="wipeData">Удалить все данные</button>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <p class="note" id="backupState"></p>
       <p class="note" id="dataState"></p>
     </div>
 
@@ -3905,7 +4726,23 @@ function settingsView(root) {
   bindSeg("fs", "fs", Number);
   bindSeg("theme", "theme");
   bindSeg("contrast", "contrast");
+  bindSeg("effects", "effects");
+  bindSeg("font", "font");
+  bindSeg("leading", "leading");
+  bindSeg("reading", "reading");
   bindSeg("simple", "simple", (v) => v === "true");
+
+  const hideState = root.querySelector("#hideState");
+  root.querySelectorAll("[data-show-section]").forEach((box) =>
+    box.addEventListener("change", () => {
+      const next = new Set(
+        [...root.querySelectorAll("[data-show-section]")].filter((x) => !x.checked).map((x) => x.dataset.showSection)
+      );
+      settings.save({ hiddenSections: [...next] });
+      window.__tiho.refreshNav?.();
+      hideState.textContent = next.size ? "Сохранено. Скрытые разделы убраны из меню." : "Сохранено. Все разделы снова видны.";
+    })
+  );
 
   const homeSlots = [...root.querySelectorAll("[data-home-slot]")];
   const homeTilesState = root.querySelector("#homeTilesState");
@@ -3979,6 +4816,15 @@ function settingsView(root) {
 
   const dataState = root.querySelector("#dataState");
 
+  const backupState = root.querySelector("#backupState");
+  const showBackupState = () => {
+    const ts = Number(storage.get("lastBackup", 0)) || 0;
+    backupState.textContent = ts
+      ? `Последняя копия: ${fmtDate(ts)}.`
+      : "Копия ещё не создавалась. Если очистить данные браузера, записи исчезнут.";
+  };
+  showBackupState();
+
   root.querySelector("#exportData").onclick = () => {
     const blob = new Blob([JSON.stringify(collectData(), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -3986,6 +4832,8 @@ function settingsView(root) {
     a.download = "tiho-backup-" + new Date().toISOString().slice(0, 10) + ".json";
     a.click();
     URL.revokeObjectURL(a.href);
+    storage.set("lastBackup", Date.now());
+    showBackupState();
     dataState.textContent = "Файл резервной копии скачан. В нём есть ваши записи и номер — храните его как личные данные.";
   };
 
@@ -3996,6 +4844,7 @@ function settingsView(root) {
     const f = file.files?.[0];
     if (!f) return;
     try {
+      if (f.size > 2 * 1024 * 1024) throw new Error("размер");
       const text = await f.text();
       const data = JSON.parse(text);
       if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("формат");
@@ -4089,26 +4938,70 @@ window.__tiho = {
   notice,
   openOverload: () => openOverload(),
   canInstall: () => !!deferredPrompt,
-  install: () => installApp()
+  install: () => installApp(),
+  refreshNav: () => renderNav()
 };
 
 settings.apply();
 
 /* ---------- навигация из одного словаря ---------- */
 const SIMPLE_HIDE = new Set(["anxiety", "adhd", "facts", "glossary", "library"]);
+const ALWAYS_VISIBLE = new Set(["home", "settings"]);
 const navEl = document.querySelector("#nav");
-navEl.innerHTML = ui.nav
-  .map((i, idx) => {
-    const head =
-      i.group && (idx === 0 || ui.nav[idx - 1].group !== i.group)
-        ? `<div class="nav-g">${escapeHtml(i.group)}</div>`
-        : "";
-    return (
-      head +
-      `<a class="nav-i" href="#/${i.path}"${SIMPLE_HIDE.has(i.path) ? " data-simple-hide" : ""}><span class="nav-d"></span><span>${escapeHtml(i.label)}</span></a>`
-    );
-  })
-  .join("");
+
+function visibleNav() {
+  const hidden = Array.isArray(settings.data.hiddenSections) ? settings.data.hiddenSections : [];
+  return ui.nav.filter((i) => ALWAYS_VISIBLE.has(i.path) || !hidden.includes(i.path));
+}
+
+function renderNav() {
+  const items = visibleNav();
+  const groups = [];
+  for (const item of items) {
+    const name = item.group || "Разделы";
+    if (!groups.length || groups[groups.length - 1].name !== name) {
+      groups.push({ name, items: [] });
+    }
+    groups[groups.length - 1].items.push(item);
+  }
+
+  navEl.innerHTML = groups
+    .map(
+      (g) => `
+      <section class="nav-group" data-group="${escapeHtml(g.name)}">
+        <button class="nav-g" type="button" aria-expanded="true">${escapeHtml(g.name)}</button>
+        <div class="nav-items">
+          ${g.items
+            .map(
+              (i) =>
+                `<a class="nav-i" href="#/${i.path}"${SIMPLE_HIDE.has(i.path) ? " data-simple-hide" : ""}><span class="nav-d"></span><span>${escapeHtml(i.label)}</span></a>`
+            )
+            .join("")}
+        </div>
+      </section>`
+    )
+    .join("");
+
+  const collapsed = storage.get("navCollapsed", []);
+  navEl.querySelectorAll(".nav-group").forEach((group) => {
+    const open = !Array.isArray(collapsed) || !collapsed.includes(group.dataset.group);
+    group.classList.toggle("open", open);
+    const btn = group.querySelector(".nav-g");
+    btn.setAttribute("aria-expanded", String(open));
+    btn.addEventListener("click", () => {
+      const next = !group.classList.contains("open");
+      group.classList.toggle("open", next);
+      btn.setAttribute("aria-expanded", String(next));
+      const now = Array.isArray(storage.get("navCollapsed", [])) ? storage.get("navCollapsed", []) : [];
+      const set = new Set(now);
+      if (next) set.delete(group.dataset.group);
+      else set.add(group.dataset.group);
+      storage.set("navCollapsed", [...set]);
+    });
+  });
+}
+
+renderNav();
 
 /* ---------- маршруты ---------- */
 router.register("home", homeView);
@@ -4466,12 +5359,57 @@ document.querySelector("#footLimits").textContent = ui.footer.limits;
 
 window.addEventListener("storage-full", () => notice(ui.footer.storageFull, "alarm"));
 
-/* ---------- офлайн-режим ---------- */
+/* ---------- офлайн-режим и обновления ---------- */
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {
+  const updateBar = document.querySelector("#updateBar");
+  const updateBtn = document.querySelector("#updateBtn");
+  const updateLater = document.querySelector("#updateLater");
+  let swRegistration = null;
+  let updateRequested = false;
+
+  const showUpdate = () => {
+    if (!navigator.serviceWorker.controller || !updateBar) return;
+    try {
+      if (sessionStorage.getItem("tiho:updateLater") === "1") return;
+    } catch {
+      /* приватный режим может запрещать sessionStorage */
+    }
+    updateBar.hidden = false;
+  };
+
+  updateBtn?.addEventListener("click", () => {
+    if (!swRegistration?.waiting) return;
+    updateRequested = true;
+    updateBtn.disabled = true;
+    updateBtn.textContent = "Обновляю…";
+    swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+  });
+  updateLater?.addEventListener("click", () => {
+    updateBar.hidden = true;
+    try {
+      sessionStorage.setItem("tiho:updateLater", "1");
+    } catch {
+      /* noop */
+    }
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (updateRequested) location.reload();
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      const reg = await navigator.serviceWorker.register("./sw.js");
+      swRegistration = reg;
+      if (reg.waiting) showUpdate();
+      reg.addEventListener("updatefound", () => {
+        const worker = reg.installing;
+        worker?.addEventListener("statechange", () => {
+          if (worker.state === "installed") showUpdate();
+        });
+      });
+    } catch {
       /* офлайн-режим не критичен: приложение работает и без него */
-    });
+    }
   });
 }
 

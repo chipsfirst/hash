@@ -55,26 +55,70 @@ window.__tiho = {
   notice,
   openOverload: () => openOverload(),
   canInstall: () => !!deferredPrompt,
-  install: () => installApp()
+  install: () => installApp(),
+  refreshNav: () => renderNav()
 };
 
 settings.apply();
 
 /* ---------- навигация из одного словаря ---------- */
 const SIMPLE_HIDE = new Set(["anxiety", "adhd", "facts", "glossary", "library"]);
+const ALWAYS_VISIBLE = new Set(["home", "settings"]);
 const navEl = document.querySelector("#nav");
-navEl.innerHTML = ui.nav
-  .map((i, idx) => {
-    const head =
-      i.group && (idx === 0 || ui.nav[idx - 1].group !== i.group)
-        ? `<div class="nav-g">${escapeHtml(i.group)}</div>`
-        : "";
-    return (
-      head +
-      `<a class="nav-i" href="#/${i.path}"${SIMPLE_HIDE.has(i.path) ? " data-simple-hide" : ""}><span class="nav-d"></span><span>${escapeHtml(i.label)}</span></a>`
-    );
-  })
-  .join("");
+
+function visibleNav() {
+  const hidden = Array.isArray(settings.data.hiddenSections) ? settings.data.hiddenSections : [];
+  return ui.nav.filter((i) => ALWAYS_VISIBLE.has(i.path) || !hidden.includes(i.path));
+}
+
+function renderNav() {
+  const items = visibleNav();
+  const groups = [];
+  for (const item of items) {
+    const name = item.group || "Разделы";
+    if (!groups.length || groups[groups.length - 1].name !== name) {
+      groups.push({ name, items: [] });
+    }
+    groups[groups.length - 1].items.push(item);
+  }
+
+  navEl.innerHTML = groups
+    .map(
+      (g) => `
+      <section class="nav-group" data-group="${escapeHtml(g.name)}">
+        <button class="nav-g" type="button" aria-expanded="true">${escapeHtml(g.name)}</button>
+        <div class="nav-items">
+          ${g.items
+            .map(
+              (i) =>
+                `<a class="nav-i" href="#/${i.path}"${SIMPLE_HIDE.has(i.path) ? " data-simple-hide" : ""}><span class="nav-d"></span><span>${escapeHtml(i.label)}</span></a>`
+            )
+            .join("")}
+        </div>
+      </section>`
+    )
+    .join("");
+
+  const collapsed = storage.get("navCollapsed", []);
+  navEl.querySelectorAll(".nav-group").forEach((group) => {
+    const open = !Array.isArray(collapsed) || !collapsed.includes(group.dataset.group);
+    group.classList.toggle("open", open);
+    const btn = group.querySelector(".nav-g");
+    btn.setAttribute("aria-expanded", String(open));
+    btn.addEventListener("click", () => {
+      const next = !group.classList.contains("open");
+      group.classList.toggle("open", next);
+      btn.setAttribute("aria-expanded", String(next));
+      const now = Array.isArray(storage.get("navCollapsed", [])) ? storage.get("navCollapsed", []) : [];
+      const set = new Set(now);
+      if (next) set.delete(group.dataset.group);
+      else set.add(group.dataset.group);
+      storage.set("navCollapsed", [...set]);
+    });
+  });
+}
+
+renderNav();
 
 /* ---------- маршруты ---------- */
 router.register("home", homeView);
@@ -432,12 +476,57 @@ document.querySelector("#footLimits").textContent = ui.footer.limits;
 
 window.addEventListener("storage-full", () => notice(ui.footer.storageFull, "alarm"));
 
-/* ---------- офлайн-режим ---------- */
+/* ---------- офлайн-режим и обновления ---------- */
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {
+  const updateBar = document.querySelector("#updateBar");
+  const updateBtn = document.querySelector("#updateBtn");
+  const updateLater = document.querySelector("#updateLater");
+  let swRegistration = null;
+  let updateRequested = false;
+
+  const showUpdate = () => {
+    if (!navigator.serviceWorker.controller || !updateBar) return;
+    try {
+      if (sessionStorage.getItem("tiho:updateLater") === "1") return;
+    } catch {
+      /* приватный режим может запрещать sessionStorage */
+    }
+    updateBar.hidden = false;
+  };
+
+  updateBtn?.addEventListener("click", () => {
+    if (!swRegistration?.waiting) return;
+    updateRequested = true;
+    updateBtn.disabled = true;
+    updateBtn.textContent = "Обновляю…";
+    swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+  });
+  updateLater?.addEventListener("click", () => {
+    updateBar.hidden = true;
+    try {
+      sessionStorage.setItem("tiho:updateLater", "1");
+    } catch {
+      /* noop */
+    }
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (updateRequested) location.reload();
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      const reg = await navigator.serviceWorker.register("./sw.js");
+      swRegistration = reg;
+      if (reg.waiting) showUpdate();
+      reg.addEventListener("updatefound", () => {
+        const worker = reg.installing;
+        worker?.addEventListener("statechange", () => {
+          if (worker.state === "installed") showUpdate();
+        });
+      });
+    } catch {
       /* офлайн-режим не критичен: приложение работает и без него */
-    });
+    }
   });
 }
 

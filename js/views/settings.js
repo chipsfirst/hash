@@ -1,5 +1,6 @@
-import { pageHeader, escapeHtml, crisis, settings, notice, safeLink } from "../core.js";
+import { pageHeader, escapeHtml, crisis, settings, notice, safeLink, fmtDate } from "../core.js";
 import { storage } from "../storage.js";
+import { ui } from "../strings.js";
 import { homeTools, pickHomeTiles } from "../content/home.js";
 
 const PREFIX = "tiho:";
@@ -48,8 +49,17 @@ function validateBackup(data) {
       if (v.theme != null && !["light", "calm", "dark"].includes(v.theme)) throw new Error("тема");
       if (v.contrast != null && !["normal", "high"].includes(v.contrast)) throw new Error("контраст");
       if (v.simple != null && typeof v.simple !== "boolean") throw new Error("простой режим");
-      if (v.homeTiles != null && (!Array.isArray(v.homeTiles) || v.homeTiles.some((x) => typeof x !== "string"))) {
+      if (v.homeTiles != null && (!Array.isArray(v.homeTiles) || v.homeTiles.length > 4 || v.homeTiles.some((x) => typeof x !== "string"))) {
         throw new Error("плитки главной");
+      }
+      if (v.effects != null && !["full", "reduced"].includes(v.effects)) throw new Error("эффекты");
+      if (v.font != null && !["standard", "plain"].includes(v.font)) throw new Error("шрифт");
+      if (v.leading != null && !["normal", "loose"].includes(v.leading)) throw new Error("интервал");
+      if (v.reading != null && !["wide", "narrow"].includes(v.reading)) throw new Error("ширина текста");
+      if (v.hiddenSections != null) {
+        if (!Array.isArray(v.hiddenSections) || v.hiddenSections.some((x) => typeof x !== "string")) {
+          throw new Error("скрытые разделы");
+        }
       }
     } else if (k === "tiho:crisis") {
       if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("номер помощи");
@@ -68,6 +78,8 @@ export function settingsView(root) {
   const d = settings.data;
   const c = crisis.get();
   const homeTiles = pickHomeTiles(d.homeTiles);
+  const hidden = new Set(Array.isArray(d.hiddenSections) ? d.hiddenSections : []);
+  const hideItems = ui.nav.filter((i) => !["home", "settings"].includes(i.path));
 
   root.innerHTML = `
     ${pageHeader("Настройки", "Сохраняются только в этом браузере.")}
@@ -105,20 +117,65 @@ export function settingsView(root) {
         </div>
       </div>
       <div class="field">
+        <label>Эффекты</label>
+        <div class="seg" role="group" aria-label="Эффекты">
+          <button type="button" data-effects="full" aria-pressed="${d.effects !== "reduced"}">Полные</button>
+          <button type="button" data-effects="reduced" aria-pressed="${d.effects === "reduced"}">Меньше</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Шрифт</label>
+        <div class="seg" role="group" aria-label="Шрифт">
+          <button type="button" data-font="standard" aria-pressed="${d.font !== "plain"}">Обычный</button>
+          <button type="button" data-font="plain" aria-pressed="${d.font === "plain"}">Простой</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Межстрочный интервал</label>
+        <div class="seg" role="group" aria-label="Межстрочный интервал">
+          <button type="button" data-leading="normal" aria-pressed="${d.leading !== "loose"}">Обычный</button>
+          <button type="button" data-leading="loose" aria-pressed="${d.leading === "loose"}">Свободный</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Ширина текста статьи</label>
+        <div class="seg" role="group" aria-label="Ширина текста статьи">
+          <button type="button" data-reading="wide" aria-pressed="${d.reading !== "narrow"}">Широкая</button>
+          <button type="button" data-reading="narrow" aria-pressed="${d.reading === "narrow"}">Уже</button>
+        </div>
+      </div>
+      <div class="field">
         <label>Простой режим</label>
         <div class="seg" role="group" aria-label="Простой режим">
           <button type="button" data-simple="false" aria-pressed="${!d.simple}">Выкл</button>
           <button type="button" data-simple="true" aria-pressed="${Boolean(d.simple)}">Вкл</button>
         </div>
       </div>
-      <p class="note" style="margin:8px 0 0">Скрывает «Тревожность», «СДВГ», «Факты», «Словарь» и «Библиотеку» — остаются основные инструменты.</p>
+      <p class="note" style="margin:8px 0 0">Скрывает «Тревожность», «СДВГ», «Факты», «Словарь» и «Библиотеку» — остаются основные инструменты. Отдельные разделы можно убрать ниже.</p>
+    </div>
+
+    <h2 class="sec-h">Разделы</h2>
+    <div class="card">
+      <p class="note" style="margin:0 0 10px">Снимите галочку, чтобы убрать раздел из меню. «Домой» и «Настройки» остаются всегда.</p>
+      <div class="check-grid">
+        ${hideItems
+          .map(
+            (i) => `
+          <label class="check-row">
+            <input type="checkbox" data-show-section="${i.path}"${hidden.has(i.path) ? "" : " checked"}>
+            <span><b>${escapeHtml(i.label)}</b><small>${escapeHtml(i.group || "")}</small></span>
+          </label>`
+          )
+          .join("")}
+      </div>
+      <p class="note" id="hideState"></p>
     </div>
 
     <h2 class="sec-h">Главная</h2>
     <div class="card">
-      <p class="note" style="margin:0 0 10px">Четыре плитки, которые видны сразу. Остальное — в «Все инструменты».</p>
+      <p class="note" style="margin:0 0 10px">Две плитки, которые видны сразу. Остальное — в «Все инструменты».</p>
       <div class="home-tile-grid">
-        ${[0, 1, 2, 3]
+        ${[0, 1]
           .map(
             (i) => `
           <label class="field col">
@@ -132,7 +189,7 @@ export function settingsView(root) {
           )
           .join("")}
       </div>
-      <p class="note" id="homeTilesState">Порядок можно менять.</p>
+      <p class="note" id="homeTilesState">Порядок можно менять. Скрытые разделы не появятся на главной.</p>
     </div>
 
     <h2 class="sec-h">Приложение</h2>
@@ -178,6 +235,7 @@ export function settingsView(root) {
         <button class="btn ghost" type="button" id="wipeData">Удалить все данные</button>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <p class="note" id="backupState"></p>
       <p class="note" id="dataState"></p>
     </div>
 
@@ -215,7 +273,23 @@ export function settingsView(root) {
   bindSeg("fs", "fs", Number);
   bindSeg("theme", "theme");
   bindSeg("contrast", "contrast");
+  bindSeg("effects", "effects");
+  bindSeg("font", "font");
+  bindSeg("leading", "leading");
+  bindSeg("reading", "reading");
   bindSeg("simple", "simple", (v) => v === "true");
+
+  const hideState = root.querySelector("#hideState");
+  root.querySelectorAll("[data-show-section]").forEach((box) =>
+    box.addEventListener("change", () => {
+      const next = new Set(
+        [...root.querySelectorAll("[data-show-section]")].filter((x) => !x.checked).map((x) => x.dataset.showSection)
+      );
+      settings.save({ hiddenSections: [...next] });
+      window.__tiho.refreshNav?.();
+      hideState.textContent = next.size ? "Сохранено. Скрытые разделы убраны из меню." : "Сохранено. Все разделы снова видны.";
+    })
+  );
 
   const homeSlots = [...root.querySelectorAll("[data-home-slot]")];
   const homeTilesState = root.querySelector("#homeTilesState");
@@ -289,6 +363,15 @@ export function settingsView(root) {
 
   const dataState = root.querySelector("#dataState");
 
+  const backupState = root.querySelector("#backupState");
+  const showBackupState = () => {
+    const ts = Number(storage.get("lastBackup", 0)) || 0;
+    backupState.textContent = ts
+      ? `Последняя копия: ${fmtDate(ts)}.`
+      : "Копия ещё не создавалась. Если очистить данные браузера, записи исчезнут.";
+  };
+  showBackupState();
+
   root.querySelector("#exportData").onclick = () => {
     const blob = new Blob([JSON.stringify(collectData(), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -296,6 +379,8 @@ export function settingsView(root) {
     a.download = "tiho-backup-" + new Date().toISOString().slice(0, 10) + ".json";
     a.click();
     URL.revokeObjectURL(a.href);
+    storage.set("lastBackup", Date.now());
+    showBackupState();
     dataState.textContent = "Файл резервной копии скачан. В нём есть ваши записи и номер — храните его как личные данные.";
   };
 
@@ -306,6 +391,7 @@ export function settingsView(root) {
     const f = file.files?.[0];
     if (!f) return;
     try {
+      if (f.size > 2 * 1024 * 1024) throw new Error("размер");
       const text = await f.text();
       const data = JSON.parse(text);
       if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("формат");
