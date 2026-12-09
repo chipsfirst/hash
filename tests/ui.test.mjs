@@ -7,7 +7,8 @@ const browser = await chromium.launch();
 const pageErrors = [];
 
 async function open(path, viewport = { width: 1440, height: 900 }) {
-  const page = await browser.newPage({ viewport });
+  const context = await browser.newContext({ viewport });
+  const page = await context.newPage();
   page.on("pageerror", (error) => pageErrors.push(`${path}: ${error.message}`));
   await page.goto(`${base}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("h1");
@@ -72,7 +73,8 @@ try {
   }));
   assert.equal(settingsDims.scroll, settingsDims.client, "настройки без переполнения на 390");
 
-  const tests = await browser.newPage();
+  const testsContext = await browser.newContext();
+  const tests = await testsContext.newPage();
   await tests.goto(`${base}/test.html`, { waitUntil: "domcontentloaded" });
   await tests.waitForSelector(".sum");
   assert.match(await tests.locator(".sum").innerText(), /Пройдено 37 из 37/);
