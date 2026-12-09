@@ -29,7 +29,7 @@
 
 ## Быстрый старт
 
-Модульная версия требует локального сервера: браузеры блокируют ES-модули на `file://`.
+Интерфейс собирается в один `app.<hash>.js` и `app.<hash>.css`, поэтому страница грузится одним запросом вместо сорока модулей. `index.html` и `sw.js` генерируются из шаблонов `index.template.html` и `sw.template.js`. Хеш в имени меняется при каждой сборке, поэтому старый service worker не отдаст старые файлы.
 
 ```bash
 cd tiho
@@ -37,11 +37,25 @@ python3 -m http.server 8000
 # открыть http://localhost:8000
 ```
 
-Автономная версия — один файл, открывается двойным щелчком:
+Сборка (для минификации нужен `esbuild`, но без него тоже работает):
 
 ```bash
-python3 build.py     # соберёт tiho.html из модулей
+ESBUILD=/path/to/esbuild python3 build.py
+# создаст app.<hash>.js, app.<hash>.css, index.html, sw.js и tiho.html
 ```
+
+Автономная версия — `tiho.html`, открывается двойным щелчком.
+
+## Проверки
+
+```bash
+python3 tools/check.py          # имена, импорты, контент, формулировки
+python3 tools/check_generated.py # хеши, бюджеты, service worker
+python3 -m http.server 8000 &
+node tests/ui.test.mjs          # Playwright: экраны, 390 px, axe
+```
+
+В GitHub Actions те же проверки плюс сборка с esbuild и проверка, что сгенерированные файлы закоммичены. Отдельный weekly-workflow проверяет внешние ссылки.
 
 ## Установщики
 
@@ -50,7 +64,7 @@ python3 build.py     # соберёт tiho.html из модулей
 **macOS** (нужны Command Line Tools и `swiftc`):
 
 ```bash
-bash installers/macos/build.sh      # installers/macos/dist/Tiho-1.1.3.dmg
+bash installers/macos/build.sh      # installers/macos/dist/Tiho-1.1.4.dmg
 ```
 
 Приложение на Swift/WebKit поднимает локальный сервер на `127.0.0.1:47831`, чтобы работали localStorage и service worker. Сборка ad-hoc, без Developer ID: при первом запуске — правый клик по «Тихо» → «Открыть». Требуется macOS 12+.
@@ -58,7 +72,7 @@ bash installers/macos/build.sh      # installers/macos/dist/Tiho-1.1.3.dmg
 **Windows** (нужны `go` и `makensis` из NSIS):
 
 ```bash
-bash installers/windows/build.sh    # installers/windows/build/Tiho-Setup-1.1.3.exe
+bash installers/windows/build.sh    # installers/windows/build/Tiho-Setup-1.1.4.exe
 ```
 
 Лаунчер на Go открывает `tiho.html` в Edge в режиме приложения (`--app`); Edge/WebView2 входят в Windows 10/11. Установка идёт в профиль пользователя (`%LOCALAPPDATA%\Programs\Tiho`), права администратора не нужны. Если `makensis` не найден, скрипт всё равно соберёт `Tiho.exe` — его можно запускать без установки. Homebrew на Intel-маках `nsis` из бинарника не выдаёт, там проще взять официальный `makensis` с nsis.sourceforge.net.

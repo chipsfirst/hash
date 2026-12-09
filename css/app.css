@@ -51,7 +51,6 @@ body{
     radial-gradient(900px 480px at 92% -8%, var(--accent-soft), transparent 62%),
     radial-gradient(760px 420px at -6% 108%, var(--sage-soft), transparent 60%),
     var(--bg);
-  background-attachment:fixed;
   font-family:"Avenir Next","Segoe UI Variable Text","Segoe UI","Noto Sans",system-ui,sans-serif;
   font-size:var(--fs); line-height:var(--body-leading); letter-spacing:.002em; -webkit-font-smoothing:antialiased;
 }
@@ -120,7 +119,7 @@ html[data-theme="dark"] .overload-btn{color:var(--hero-ink)}
 .topbar{
   position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
   padding:12px 30px;background:var(--topbar);
-  backdrop-filter:blur(8px);border-bottom:1px solid transparent;
+  border-bottom:1px solid transparent;
 }
 .topbar.stuck{border-bottom-color:var(--line);box-shadow:0 8px 24px rgba(29,58,51,.06)}
 .crumb{font-size:calc(14px * var(--text-scale));color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -589,4 +588,16 @@ html[data-effects="reduced"] *::after{transition:none!important;animation:none!i
   .field > .seg{width:100%;display:flex}
   .field > .seg button{flex:1 1 0;padding:8px 6px}
   .overload-btn.small .ov-t{text-transform:capitalize}
+}
+
+
+/* ---------- производительность длинных списков ---------- */
+.grid.g2 > .card{
+  content-visibility:auto;
+  contain-intrinsic-size:auto 180px;
+}
+@media (hover:none), (pointer:coarse){
+  .card:hover{transform:none;box-shadow:var(--shadow),inset 0 1px 0 var(--card-hi)}
+  .tile:hover{transform:none;border-color:var(--line);box-shadow:var(--shadow),inset 0 1px 0 var(--card-hi)}
+  .foot-btn:hover{border-color:var(--line);color:var(--ink)}
 }

@@ -1,0 +1,17 @@
+{
+  "name": "tiho",
+  "version": "1.1.4",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "python3 tools/check.py",
+    "build": "ESBUILD=./node_modules/.bin/esbuild python3 build.py",
+    "test:ui": "node tests/ui.test.mjs",
+    "test:links": "python3 tools/check_links.py"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "esbuild": "0.28.2",
+    "playwright": "^1.50.0"
+  }
+}

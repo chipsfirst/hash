@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Сборка и бюджеты
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Зависимости сборки
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Проверки и сборка
+        run: ESBUILD="$PWD/node_modules/.bin/esbuild" python3 build.py
+      - name: Сгенерированные файлы закоммичены
+        run: |
+          if [ -n "$(git status --porcelain -- index.html sw.js tiho.html app.*.js app.*.css)" ]; then
+            git status --short
+            echo "::error::Сборка изменила сгенерированные файлы. Закоммитьте index.html, sw.js, tiho.html и app.*."
+            exit 1
+          fi
+      - name: Хеши, бюджеты и service worker
+        run: python3 tools/check_generated.py
+
+  ui:
+    name: UI, 390 px и axe
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Зависимости тестов
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Chromium для Playwright
+        run: npx playwright install --with-deps chromium
+      - name: UI-проверки
+        run: |
+          python3 -m http.server 8000 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          sleep 1
+          node tests/ui.test.mjs

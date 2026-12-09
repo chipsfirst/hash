@@ -8,7 +8,8 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./css/app.css">
+<link rel="stylesheet" href="./app.352ad69e1dca.css">
+<link rel="preload" href="./app.352ad69e1dca.js" as="script">
 </head>
 <body>
 <noscript>
@@ -117,22 +118,19 @@
   </div>
 </div>
 
-<script type="module" src="./js/main.js"></script>
+<script src="./app.352ad69e1dca.js" defer></script>
 <script>
-  /* Модульная версия работает только через локальный сервер: браузеры
-     блокируют ES-модули на file://. Если через секунду экран пуст — объясняем. */
+  /* Если bundle не загрузился, через пару секунд объясняем, что проверить. */
   setTimeout(function () {
     var main = document.getElementById("main");
     if (!main || main.children.length > 0) return;
     main.innerHTML =
       '<div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;max-width:620px">' +
-      "<h1 style='font-size:24px;margin-bottom:10px'>Нужен локальный сервер</h1>" +
-      "<p style='margin-bottom:10px'>Браузер не загружает ES-модули со схемы <code>file://</code>, поэтому модульная версия открывается только через сервер.</p>" +
-      "<p style='margin-bottom:10px'>Запустите в папке проекта:</p>" +
-      "<pre style='background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:14px'>python3 -m http.server 8000</pre>" +
-      "<p style='margin:10px 0 0'>и откройте <code>http://localhost:8000</code>. Либо откройте готовый файл <b>tiho.html</b> — он работает двойным щелчком.</p>" +
+      "<h1 style='font-size:24px;margin-bottom:10px'>Приложение не загрузилось</h1>" +
+      "<p style='margin-bottom:10px'>Проверьте, что файлы приложения лежат рядом с <code>index.html</code>, и обновите страницу.</p>" +
+      "<p style='margin:10px 0 0'>Автономная версия — готовый файл <b>tiho.html</b>: он открывается двойным щелчком.</p>" +
       "</div>";
-  }, 1200);
+  }, 2500);
 </script>
 </body>
 </html>

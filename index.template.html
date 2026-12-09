@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Тихо — компаньон</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="__STYLE__">
+<link rel="preload" href="__BUNDLE__" as="script">
+</head>
+<body>
+<noscript>
+  <style>.shell{display:none}</style>
+  <div class="noscript">
+    <h1>Тихо</h1>
+    <p>Для работы приложения нужен JavaScript. Включите его в браузере или откройте установленную версию.</p>
+    <p><b>Если есть мысли о самоповреждении или вы в опасности:</b> позвоните <b>112</b>. Скорая помощь — <b>103</b>.</p>
+    <p>Это не психологическая консультация и не замена специалисту. Номера региональных служб заранее не подставляются.</p>
+  </div>
+</noscript>
+<a class="skip" href="#main">Перейти к содержимому</a>
+
+<div class="shell">
+  <aside class="side" id="side">
+    <div class="brand">
+      <span class="brand-t">Тихо</span>
+      <span class="brand-s">компаньон</span>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="Разделы"></nav>
+
+    <button class="overload-btn" id="overloadBtn" type="button">
+      <span class="ov-t">Сейчас перегруз</span>
+      <span class="ov-s">Одно действие</span>
+    </button>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Разделы" aria-expanded="false" aria-controls="side">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="crumb" id="crumb">Домой</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="searchBtn" type="button" aria-label="Поиск">⌕</button>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить тему">◐</button>
+        <button class="overload-btn small" id="overloadBtn2" type="button"><span class="ov-t"><span class="ov-long">Сейчас </span>перегруз</span></button>
+      </div>
+    </header>
+
+    <main id="main" class="view" tabindex="-1"></main>
+
+    <footer class="foot">
+      <p id="footNote"></p>
+      <p id="footLimits"></p>
+      <p class="foot-meta"><span id="storageNote"></span></p>
+      <p class="foot-crisis"><a href="#/crisis">Если есть мысли о самоповреждении — срочная помощь</a></p>
+      <p class="foot-contact">
+        <a class="foot-btn" href="mailto:kartashov-va@list.ru">Обратная связь</a>
+        <span class="foot-mail">kartashov-va@list.ru</span>
+        <a class="foot-btn" href="https://github.com/chipsfirst/hash" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </p>
+      <p class="foot-links">
+        <a href="https://github.com/chipsfirst/hash/releases" target="_blank" rel="noopener noreferrer">Релизы</a>
+        <a href="https://github.com/chipsfirst/hash/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a>
+      </p>
+    </footer>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="update-bar" id="updateBar" hidden role="status">
+  <span>Доступна новая версия приложения.</span>
+  <button class="btn" id="updateBtn" type="button">Обновить</button>
+  <button class="icon-btn" id="updateLater" type="button" aria-label="Позже">×</button>
+</div>
+
+<div class="modal" id="search" hidden role="dialog" aria-modal="true" aria-labelledby="searchLabel">
+  <div class="modal-box">
+    <h2 id="searchLabel" class="sr-only">Поиск</h2>
+    <input type="text" id="searchInput" placeholder="Поиск: советы, статьи, фразы" autocomplete="off" aria-label="Поиск" role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
+    <div id="searchResults" class="s-list" role="listbox" aria-label="Результаты поиска"></div>
+    <p class="modal-foot"><kbd>Esc</kbd> — закрыть · <kbd>Enter</kbd> — открыть первое</p>
+  </div>
+</div>
+
+<div class="modal" id="planIntro" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="modal-box intro-box">
+    <h2 id="introTitle">Что помогает вам, когда шума, людей и дел становится слишком много?</h2>
+    <p class="intro-sub">Эти строки появятся последним шагом в режиме «Сейчас перегруз». Можно пропустить и заполнить позже в настройках.</p>
+    <p class="note intro-crisis">Это не терапия и не кризисная линия. Если есть мысли о самоповреждении — <a href="#/crisis" id="introCrisis">срочная помощь</a>.</p>
+    <label for="introPlan" class="sr-only">План на перегруз</label>
+    <textarea id="introPlan" rows="4" maxlength="500" placeholder="наушники в сумке&#10;выйти на улицу на пять минут"></textarea>
+    <div class="row">
+      <button class="btn primary" id="introSave" type="button">Сохранить план</button>
+      <button class="btn ghost" id="introSkip" type="button">Пропустить</button>
+    </div>
+    <p class="note" id="introState"></p>
+  </div>
+</div>
+
+<div class="overload" id="overload" role="dialog" aria-modal="true" aria-labelledby="ovLead" hidden>
+  <div class="ov-inner">
+    <p class="lead" id="ovLead">Слишком много шума, света и людей.<br>Давайте по одному действию.</p>
+    <button class="link-btn ov-crisis" id="ovCrisis" type="button">Если есть мысли о самоповреждении — срочная помощь</button>
+    <p class="step-num" id="ovStepNum">шаг 1 из 3</p>
+    <p class="action" id="ovAction"></p>
+    <div class="ov-btns">
+      <button class="btn big primary" id="ovDone" type="button">Готово</button>
+      <button class="btn big ghost" id="ovSkip" type="button">Пропустить шаг</button>
+    </div>
+    <div class="dots" id="ovDots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <button class="btn ghost out" id="ovExit" type="button">Закрыть — на главную</button>
+  </div>
+</div>
+
+<script src="__BUNDLE__" defer></script>
+<script>
+  /* Если bundle не загрузился, через пару секунд объясняем, что проверить. */
+  setTimeout(function () {
+    var main = document.getElementById("main");
+    if (!main || main.children.length > 0) return;
+    main.innerHTML =
+      '<div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;max-width:620px">' +
+      "<h1 style='font-size:24px;margin-bottom:10px'>Приложение не загрузилось</h1>" +
+      "<p style='margin-bottom:10px'>Проверьте, что файлы приложения лежат рядом с <code>index.html</code>, и обновите страницу.</p>" +
+      "<p style='margin:10px 0 0'>Автономная версия — готовый файл <b>tiho.html</b>: он открывается двойным щелчком.</p>" +
+      "</div>";
+  }, 2500);
+</script>
+</body>
+</html>

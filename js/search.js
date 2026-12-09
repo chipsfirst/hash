@@ -54,14 +54,19 @@ export function buildIndex() {
   return items.map((i) => ({ ...i, nTitle: norm(i.title), nText: norm(i.text) }));
 }
 
-const index = buildIndex();
+let index = null;
+
+function getIndex() {
+  if (!index) index = buildIndex();
+  return index;
+}
 
 export function search(query, limit = 12) {
   const q = norm(query);
   if (q.length < 2) return [];
   const words = q.split(/\s+/).filter(Boolean);
 
-  return index
+  return getIndex()
     .map((item) => {
       let score = 0;
       for (const w of words) {
